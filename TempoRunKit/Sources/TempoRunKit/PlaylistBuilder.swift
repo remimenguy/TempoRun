@@ -30,8 +30,13 @@ public struct BuiltPlaylist: Equatable, Sendable {
 
     public var duration: TimeInterval { songs.reduce(0) { $0 + $1.track.duration } }
 
+    /// Whole minutes between the songs and the planned run, rounded the way they are shown.
+    public var missingMinutes: Int {
+        max(0, Int((targetDuration / 60).rounded()) - Int((duration / 60).rounded()))
+    }
+
     /// False when too few songs fit. The app tells the runner instead of padding the playlist.
-    public var coversRun: Bool { duration >= targetDuration }
+    public var coversRun: Bool { missingMinutes == 0 }
 }
 
 public struct BuildProgress: Equatable, Sendable {

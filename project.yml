@@ -1,0 +1,61 @@
+name: TempoRun
+options:
+  bundleIdPrefix: com.squarepebble
+  deploymentTarget: { iOS: "27.0" }
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    DEVELOPMENT_TEAM: TEAM_ID
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: 1.0.0
+    CURRENT_PROJECT_VERSION: 1
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+packages:
+  TempoRunKit: { path: TempoRunKit }
+targets:
+  TempoRun:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: [Info.plist]
+    dependencies:
+      - package: TempoRunKit
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: TempoRun
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        NSAppleMusicUsageDescription: TempoRun finds songs that match your running cadence and saves your playlists in Apple Music.
+        UIAppFonts: [Anybody.ttf, InstrumentSans.ttf]
+        UILaunchScreen: { UIColorName: Ground }
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.squarepebble.temporun
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: YES
+  TempoRunUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [AppUITests]
+    dependencies:
+      - target: TempoRun
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.squarepebble.temporun.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  TempoRun:
+    build:
+      targets: { TempoRun: all, TempoRunUITests: [test] }
+    run: { config: Debug }
+    test:
+      config: Debug
+      targets: [TempoRunUITests]
+    archive: { config: Release }

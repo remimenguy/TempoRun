@@ -84,6 +84,13 @@ struct PlaylistBuilderTests {
         #expect(!playlist.coversRun)
     }
 
+    @Test("Says how many minutes are missing", arguments: [(35.0, 0), (34.9, 0), (34.2, 1), (30.0, 5), (40.0, 0)])
+    func missingMinutes(found: Double, expected: Int) {
+        let playlist = BuiltPlaylist(songs: [MatchedSong(track: .stub("a", minutes: found), stepsPerMinute: 165)], targetDuration: 35 * 60)
+        #expect(playlist.missingMinutes == expected)
+        #expect(playlist.coversRun == (expected == 0))
+    }
+
     @Test("Never checks more songs than the limit")
     func respectsLimit() async throws {
         let analyzer = StubAnalyzer(fallback: 100)
