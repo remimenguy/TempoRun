@@ -1,0 +1,59 @@
+# Architecture
+
+TempoRun has two parts.
+
+| Part | Holds | Tested with |
+| --- | --- | --- |
+| `TempoRunKit` (Swift package) | Cadence rules, playlist building, tempo measurement, screen state | `swift test` on the Mac |
+| `App` (iOS target) | SwiftUI screens, the Stride design, the MusicKit service | UI tests in the simulator |
+
+The package never imports MusicKit. It defines two protocols and the app supplies the real
+versions, so every rule can be tested without an Apple Music account.
+
+| Protocol | Real version | Test and demo versions |
+| --- | --- | --- |
+| `MusicService` | `AppleMusicService` | `DemoMusicService`, `StubMusic` |
+| `TempoAnalyzing` | `PreviewTempoAnalyzer` | `DemoTempoAnalyzer`, `StubAnalyzer` |
+
+## A search, step by step
+
+1. `RunModel.findSongs()` asks `MusicService` for access, then for candidate songs.
+2. `AppleMusicService` sends up to five batches. `CandidatePool` fills them from Apple Music
+   playlists, genre charts and the runner's library. Sources are mixed evenly.
+3. `PlaylistBuilder` skips repeated songs, other versions of the same song, and artists who
+   already have two songs. It measures the rest, four at a time.
+4. `PreviewTempoAnalyzer` downloads the 30 second preview, measures it with Apple's
+   MusicUnderstanding framework, and deletes it. `TempoCache` keeps only the number.
+5. `TempoMatcher` decides whether the tempo fits the cadence.
+6. The search stops when the songs cover the run, after 400 songs, or when candidates run out.
+
+## Screen state
+
+`RunModel` is the only source of truth. Its `phase` decides which screen shows:
+
+```text
+setup -> searching -> review -> creating -> created
+  ^          |           |                     |
+  +----------+-----------+---------------------+
+```
+
+A failed search returns to `setup`. A failed creation returns to `review` with the songs kept.
+`RunProblem` holds the wording for every failure.
+
+## Decisions
+
+- **Measure tempo on the device.** Apple Music doesn't share tempo, and the public source we
+  tried knew only 6 to 33 of every 50 chart songs.
+- **Stop after ten failures in a row.** That means the phone is offline. Showing "no songs
+  fit" would be wrong.
+- **Leave `review` before creating.** A second tap on Create then does nothing, so there is
+  never a duplicate playlist.
+- **Play full songs through MusicKit.** Apple requires its content to be played by its own
+  player.
+
+## Open question
+
+Apple's Developer Program agreement says MusicKit content may not be downloaded unless the
+documentation allows it. TempoRun keeps each preview only while measuring it. Ask Apple
+before releasing on the App Store. If the answer is no, replace `PreviewTempoAnalyzer`;
+nothing else depends on how tempo is measured.
