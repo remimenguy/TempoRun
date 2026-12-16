@@ -26,7 +26,7 @@ struct CreatedView: View {
             }
         } actions: {
             Button("Open in Music") { openURL(playlist.url ?? URL(string: "music://")!) }
-                .buttonStyle(PrimaryButtonStyle())
+                .buttonStyle(.appleMusic)
             Button("Plan another run", action: model.startOver)
                 .buttonStyle(SecondaryButtonStyle())
         }

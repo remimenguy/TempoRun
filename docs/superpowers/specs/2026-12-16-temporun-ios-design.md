@@ -64,6 +64,7 @@ expected values were recalled from memory, not taken from a reference database.
 | Ink secondary | `#47665F` | `#A9C4BD` | Supporting text |
 | Accent | `#FF7A3D` | `#FF7A3D` | Main button |
 | Accent mark | `#E8590C` | `#FF7A3D` | Cadence marker, search progress |
+| Apple Music | `#FA243C` | `#FA243C` | "Open in Music" button, with white text |
 | On accent | `#0C3A34` | `#0C3A34` | Text on the accent |
 
 Anybody for the cadence, titles and tempo figures; Instrument Sans for everything else.

@@ -2,20 +2,27 @@ import SwiftUI
 
 /// The one main action on a screen.
 struct PrimaryButtonStyle: ButtonStyle {
+    var background = Color.clementine
+    var foreground = Color.onClementine
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .strideStyle(.button)
-            .foregroundStyle(.onClementine)
+            .foregroundStyle(foreground)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .frame(maxWidth: .infinity, minHeight: 60)
-            .background(.clementine, in: .capsule)
+            .background(background, in: .capsule)
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
             .contentShape(.capsule)
     }
+}
+
+extension ButtonStyle where Self == PrimaryButtonStyle {
+    /// For actions that lead to the Music app, in Apple Music's own colour.
+    static var appleMusic: PrimaryButtonStyle { PrimaryButtonStyle(background: .appleMusicPink, foreground: .white) }
 }
 
 struct SecondaryButtonStyle: ButtonStyle {

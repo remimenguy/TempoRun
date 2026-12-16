@@ -22,8 +22,8 @@ versions, so every rule can be tested without an Apple Music account.
    playlists, genre charts and the runner's library. Sources are mixed evenly.
 3. `PlaylistBuilder` skips repeated songs, other versions of the same song, and artists who
    already have two songs. It measures the rest, four at a time.
-4. `PreviewTempoAnalyzer` downloads the 30 second preview, measures it with Apple's
-   MusicUnderstanding framework, and deletes it. `TempoCache` keeps only the number.
+4. `PreviewTempoAnalyzer` downloads the 30 second preview, measures its middle 15 seconds with
+   Apple's MusicUnderstanding framework, and deletes it. `TempoCache` keeps only the number.
 5. `TempoMatcher` decides whether the tempo fits the cadence.
 6. The search stops when the songs cover the run, after 400 songs, or when candidates run out.
 
@@ -44,6 +44,10 @@ A failed search returns to `setup`. A failed creation returns to `review` with t
 
 - **Measure tempo on the device.** Apple Music doesn't share tempo, and the public source we
   tried knew only 6 to 33 of every 50 chart songs.
+- **Measure 15 seconds, not 30.** In a test with 38 songs the tempo was the same, in about
+  half the time.
+- **Ask Apple Music again when a request fails.** It sometimes refuses a burst of requests and
+  accepts the same one a moment later.
 - **Stop after ten failures in a row.** The phone is probably offline. Songs already found
   are kept; with none, the app reports the connection instead of "no songs fit".
 - **Give up on creating after 30 seconds.** The runner gets the songs back, with advice to

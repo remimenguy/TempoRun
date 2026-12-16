@@ -16,6 +16,10 @@ actor CandidatePool {
     }
 
     func songs(inRound round: Int) async throws -> [Song] {
+        try await withRetry { try await self.requestSongs(inRound: round) }
+    }
+
+    private func requestSongs(inRound round: Int) async throws -> [Song] {
         switch (source, round) {
         case (.library, _): try await librarySongs()
         case (_, 1): try await chartSongs()
@@ -74,8 +78,11 @@ actor CandidatePool {
             let pageCount = (total + LibraryPage.size - 1) / LibraryPage.size
             libraryPages = (0..<pageCount).shuffled()
         }
-        guard let page = libraryPages?.popLast() else { return [] }
-        return try await libraryPage(offset: page * LibraryPage.size, limit: LibraryPage.size).catalogSongs
+        guard let page = libraryPages?.last else { return [] }
+        let songs = try await libraryPage(offset: page * LibraryPage.size, limit: LibraryPage.size).catalogSongs
+        // Only now, so that a failed page is asked for again.
+        libraryPages?.removeLast()
+        return songs
     }
 
     private func libraryPage(offset: Int, limit: Int) async throws -> LibraryPage {
