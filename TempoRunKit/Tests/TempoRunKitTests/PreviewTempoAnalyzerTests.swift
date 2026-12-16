@@ -41,6 +41,20 @@ struct PreviewTempoAnalyzerTests {
         #expect(try await analyzer.beatsPerMinute(of: .stub("no beat")) == nil)
     }
 
+    @Test("A cancelled measurement is not remembered as having no beat")
+    func cancelledMeasurement() async throws {
+        let file = try DrumLoop.write(beatsPerMinute: 165)
+        let cache = TempoCache()
+        let analyzer = PreviewTempoAnalyzer(cache: cache) { _ in
+            // Cancel between the download and the analysis, as a finished search does.
+            withUnsafeCurrentTask { $0?.cancel() }
+            return file
+        }
+        let task = Task { try await analyzer.beatsPerMinute(of: .stub("a")) }
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(await cache.entry(for: "a") == nil)
+    }
+
     @Test("A failed download is not remembered")
     func failedDownload() async {
         let cache = TempoCache()

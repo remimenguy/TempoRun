@@ -77,11 +77,22 @@ struct PlaylistBuilderTests {
         #expect(analyzer.measuredIDs.count < 30)
     }
 
+    @Test("Keeps what it found when the connection drops")
+    func keepsSongsWhenConnectionDrops() async throws {
+        let failing = Set((3..<60).map(String.init))
+        let analyzer = StubAnalyzer(fallback: 165, failing: failing)
+        let playlist = try await build(analyzer, (0..<60).map { .stub("\($0)") })
+        #expect(playlist.songs.map(\.track.id) == ["0", "1", "2"])
+        #expect(playlist.wasInterrupted)
+        #expect(analyzer.measuredIDs.count < 20)
+    }
+
     @Test("Returns a short playlist when too few songs fit")
     func shortPlaylist() async throws {
         let playlist = try await build(StubAnalyzer(["a": 165], fallback: 100), [.stub("a"), .stub("b")])
         #expect(playlist.songs.count == 1)
         #expect(!playlist.coversRun)
+        #expect(!playlist.wasInterrupted)
     }
 
     @Test("Says how many minutes are missing", arguments: [(35.0, 0), (34.9, 0), (34.2, 1), (30.0, 5), (40.0, 0)])

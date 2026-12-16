@@ -14,8 +14,17 @@ final class AppleMusicService: MusicService {
     // MARK: Access
 
     func requestAccess() async throws {
-        guard await MusicAuthorization.request() == .authorized else { throw MusicAccessError.denied }
-        let subscription = try await MusicSubscription.current
+        switch await MusicAuthorization.request() {
+        case .authorized: break
+        case .restricted: throw MusicAccessError.restricted
+        default: throw MusicAccessError.denied
+        }
+        let subscription: MusicSubscription
+        do {
+            subscription = try await MusicSubscription.current
+        } catch {
+            throw MusicAccessError(musicKitError: error) ?? error
+        }
         guard subscription.canPlayCatalogContent else { throw MusicAccessError.subscriptionNeeded }
         guard subscription.hasCloudLibraryEnabled else { throw MusicAccessError.syncLibraryOff }
     }
@@ -29,7 +38,7 @@ final class AppleMusicService: MusicService {
                     try await sendCandidates(from: plan.sources.map(CandidatePool.init), to: continuation)
                     continuation.finish()
                 } catch {
-                    continuation.finish(throwing: error)
+                    continuation.finish(throwing: MusicAccessError(musicKitError: error) ?? error)
                 }
             }
             continuation.onTermination = { _ in task.cancel() }
@@ -68,8 +77,9 @@ final class AppleMusicService: MusicService {
                 hasSongs = true
                 continuation.yield(batch)
             }
+            // Later rounds would fail the same way, so report the problem now.
+            if !hasSongs, let lastError { throw lastError }
         }
-        if !hasSongs, let lastError { throw lastError }
     }
 
     /// Keeps the MusicKit song for later and returns the app's own version of it.
@@ -99,6 +109,7 @@ final class AppleMusicService: MusicService {
 
     @MainActor
     func play(_ track: TempoRunKit.Track) async throws {
+        try Task.checkCancellation()
         guard let song = songs.withLock({ $0[track.id] }) else { return }
         let player = ApplicationMusicPlayer.shared
         let playback = UUID()
@@ -113,11 +124,37 @@ final class AppleMusicService: MusicService {
         player.queue = [song]
         try await player.play()
 
-        // The status can dip for a moment while the song starts, so wait for two idle reads.
+        // On a slow connection the song starts well after `play()` returns.
+        let deadline = ContinuousClock.now + .seconds(15)
+        while player.state.playbackStatus != .playing {
+            guard ContinuousClock.now < deadline else { throw URLError(.timedOut) }
+            try await Task.sleep(for: .milliseconds(250))
+        }
+
+        // The status can dip for a moment while playing, so wait for two idle reads.
         var idleReads = 0
         while idleReads < 2 {
             try await Task.sleep(for: .milliseconds(500))
             idleReads = player.state.playbackStatus == .playing ? 0 : idleReads + 1
+        }
+    }
+}
+
+private extension MusicAccessError {
+    /// Recognises MusicKit errors that waiting or searching again will not fix.
+    init?(musicKitError error: any Error) {
+        switch error {
+        case MusicTokenRequestError.permissionDenied, MusicSubscription.Error.permissionDenied:
+            self = .denied
+        case MusicTokenRequestError.userNotSignedIn,
+             MusicTokenRequestError.userTokenRevoked,
+             MusicTokenRequestError.privacyAcknowledgementRequired,
+             MusicSubscription.Error.privacyAcknowledgementRequired:
+            self = .accountNeedsAttention
+        case MusicTokenRequestError.developerTokenRequestFailed:
+            self = .appNotAccepted
+        default:
+            return nil
         }
     }
 }

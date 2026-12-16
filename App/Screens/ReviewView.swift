@@ -13,11 +13,16 @@ struct ReviewView: View {
                 .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 14, trailing: 24))
                 .plainRow()
             ForEach(model.playlist?.songs ?? []) { song in
-                SongRow(song: song, isPlaying: model.playingSongID == song.id) { model.togglePlaying(song) }
+                SongRow(
+                    song: song,
+                    isPlaying: model.playingSongID == song.id,
+                    togglePlaying: { model.togglePlaying(song) },
+                    remove: { remove(song) }
+                )
                     .listRowInsets(EdgeInsets(top: 9, leading: 24, bottom: 9, trailing: 24))
                     .plainRow()
                     .swipeActions {
-                        Button("Remove", role: .destructive) { withAnimation { model.remove(song) } }
+                        Button("Remove", role: .destructive) { remove(song) }
                     }
             }
         }
@@ -35,6 +40,17 @@ struct ReviewView: View {
             .padding(.vertical, 12)
             .background(.ground)
         }
+    }
+
+    private func remove(_ song: MatchedSong) {
+        withAnimation { model.remove(song) }
+    }
+
+    private func shortfall(of playlist: BuiltPlaylist) -> String {
+        let missing = TimeInterval(playlist.missingMinutes * 60).minutesText
+        return playlist.wasInterrupted
+            ? "The connection dropped, so this is \(missing) short of your run. Go back and search again to fill it."
+            : "\(missing) short of your run. Go back to add music or move the cadence."
     }
 
     private var header: some View {
@@ -57,7 +73,7 @@ struct ReviewView: View {
                     .strideStyle(.body)
                     .foregroundStyle(.inkSecondary)
                 if !playlist.coversRun {
-                    Text("\(TimeInterval(playlist.missingMinutes * 60).minutesText) short of your run. Go back to add music or move the cadence.")
+                    Text(shortfall(of: playlist))
                         .strideStyle(.body)
                 }
             }
@@ -69,6 +85,7 @@ private struct SongRow: View {
     let song: MatchedSong
     let isPlaying: Bool
     let togglePlaying: () -> Void
+    let remove: () -> Void
 
     var body: some View {
         HStack(spacing: 14) {
@@ -114,6 +131,7 @@ private struct SongRow: View {
             .accessibilityAddTraits(.isStaticText)
             .accessibilityLabel("\(song.track.title) by \(song.track.artist)")
             .accessibilityValue("\(song.stepsPerMinute) steps per minute")
+            .accessibilityAction(named: "Remove", remove)
         }
     }
 }

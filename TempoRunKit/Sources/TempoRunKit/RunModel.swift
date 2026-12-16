@@ -26,13 +26,23 @@ public final class RunModel {
     private let builder: PlaylistBuilder
     private let cache: TempoCache?
     private let defaults: UserDefaults
+    private let creationTimeout: Duration
     @ObservationIgnored private(set) var search: Task<Void, Never>?
     @ObservationIgnored private(set) var playback: Task<Void, Never>?
 
     private static let planKey = "runPlan"
 
-    /// - Parameter cache: Saved after each search so the next one is faster.
-    public init(music: any MusicService, analyzer: any TempoAnalyzing, cache: TempoCache? = nil, defaults: UserDefaults = .standard) {
+    /// - Parameters:
+    ///   - cache: Saved after each search so the next one is faster.
+    ///   - creationTimeout: How long to wait for Apple Music before giving the songs back.
+    public init(
+        music: any MusicService,
+        analyzer: any TempoAnalyzing,
+        cache: TempoCache? = nil,
+        defaults: UserDefaults = .standard,
+        creationTimeout: Duration = .seconds(30)
+    ) {
+        self.creationTimeout = creationTimeout
         self.music = music
         self.cache = cache
         self.defaults = defaults
@@ -128,12 +138,13 @@ public final class RunModel {
         phase = .creating
 
         let typedName = playlistName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = typedName.isEmpty ? plan.playlistName : typedName
+        let description = "\(plan.cadence.stepsPerMinute) steps per minute. Made with TempoRun."
+        let tracks = playlist.songs.map(\.track)
         do {
-            let created = try await music.createPlaylist(
-                named: typedName.isEmpty ? plan.playlistName : typedName,
-                description: "\(plan.cadence.stepsPerMinute) steps per minute. Made with TempoRun.",
-                tracks: playlist.songs.map(\.track)
-            )
+            let created = try await withTimeout(creationTimeout) { [music] in
+                try await music.createPlaylist(named: name, description: description, tracks: tracks)
+            }
             phase = .created(created)
         } catch {
             fail(.playlistNotCreated, returningTo: .review)

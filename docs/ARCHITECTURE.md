@@ -44,8 +44,10 @@ A failed search returns to `setup`. A failed creation returns to `review` with t
 
 - **Measure tempo on the device.** Apple Music doesn't share tempo, and the public source we
   tried knew only 6 to 33 of every 50 chart songs.
-- **Stop after ten failures in a row.** That means the phone is offline. Showing "no songs
-  fit" would be wrong.
+- **Stop after ten failures in a row.** The phone is probably offline. Songs already found
+  are kept; with none, the app reports the connection instead of "no songs fit".
+- **Give up on creating after 30 seconds.** The runner gets the songs back, with advice to
+  check Music first in case the playlist was saved.
 - **Leave `review` before creating.** A second tap on Create then does nothing, so there is
   never a duplicate playlist.
 - **Play full songs through MusicKit.** Apple requires its content to be played by its own

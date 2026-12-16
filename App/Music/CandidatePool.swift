@@ -3,11 +3,13 @@ import MusicKit
 import TempoRunKit
 
 /// Finds songs for one music source, a round at a time.
-struct CandidatePool: Sendable {
+actor CandidatePool {
     /// Rounds per search. The first ones hold the songs most likely to suit a run.
     static let rounds = 5
 
-    let source: MusicSource
+    private let source: MusicSource
+    /// Library pages left to read, in random order. Set on first use.
+    private var libraryPages: [Int]?
 
     init(_ source: MusicSource) {
         self.source = source
@@ -15,7 +17,7 @@ struct CandidatePool: Sendable {
 
     func songs(inRound round: Int) async throws -> [Song] {
         switch (source, round) {
-        case (.library, _): try await librarySongs(page: round)
+        case (.library, _): try await librarySongs()
         case (_, 1): try await chartSongs()
         case (_, 0): try await playlistSongs(matching: "\(source.searchTerm) running")
         case (_, 2): try await playlistSongs(matching: "\(source.searchTerm) workout")
@@ -30,20 +32,30 @@ struct CandidatePool: Sendable {
         var request = MusicCatalogSearchRequest(term: term, types: [Playlist.self])
         request.limit = 4
         let playlists = try await request.response().playlists
-        return try await withThrowingTaskGroup(of: [Song].self) { group in
+        return try await withThrowingTaskGroup(of: Result<[Song], any Error>.self) { group in
             for playlist in playlists {
                 group.addTask {
-                    let tracks = try await playlist.with([.tracks]).tracks ?? []
-                    return tracks.compactMap { if case .song(let song) = $0 { song } else { nil } }
+                    do {
+                        let tracks = try await playlist.with([.tracks]).tracks ?? []
+                        return .success(tracks.compactMap { if case .song(let song) = $0 { song } else { nil } })
+                    } catch {
+                        return .failure(error)
+                    }
                 }
             }
-            return try await group.reduce(into: []) { $0 += $1 }
+            // One playlist failing must not lose the others.
+            let results = try await group.reduce(into: []) { $0.append($1) }
+            let songs = results.flatMap { (try? $0.get()) ?? [] }
+            if songs.isEmpty, case .failure(let error)? = results.first { throw error }
+            return songs
         }
     }
 
     private func chartSongs() async throws -> [Song] {
         guard let genreID = source.genreID else { return [] }
-        let genre = try await MusicCatalogResourceRequest<Genre>(matching: \.id, equalTo: genreID).response().items.first
+        // Without a genre the request would return the charts for all music.
+        guard let genre = try await MusicCatalogResourceRequest<Genre>(matching: \.id, equalTo: genreID).response().items.first
+        else { return [] }
         var request = MusicCatalogChartsRequest(genre: genre, kinds: [.mostPlayed], types: [Song.self])
         request.limit = 100
         return try await request.response().songCharts.flatMap(\.items)
@@ -51,16 +63,19 @@ struct CandidatePool: Sendable {
 
     // MARK: Library
 
-    /// A random page of the library, so each search starts from different songs.
+    /// The next page of the library. Pages come in random order, so each search starts from
+    /// different songs, and never repeat within a search.
     ///
     /// Library songs have no preview of their own. The request asks for their catalog
     /// version, which does.
-    private func librarySongs(page: Int) async throws -> [Song] {
-        let total = try await libraryPage(offset: 0, limit: 1).meta?.total ?? 0
-        let pageCount = (total + LibraryPage.size - 1) / LibraryPage.size
-        guard page < pageCount else { return [] }
-        let offset = Int.random(in: 0..<pageCount) * LibraryPage.size
-        return try await libraryPage(offset: offset, limit: LibraryPage.size).catalogSongs
+    private func librarySongs() async throws -> [Song] {
+        if libraryPages == nil {
+            let total = try await libraryPage(offset: 0, limit: 1).meta?.total ?? 0
+            let pageCount = (total + LibraryPage.size - 1) / LibraryPage.size
+            libraryPages = (0..<pageCount).shuffled()
+        }
+        guard let page = libraryPages?.popLast() else { return [] }
+        return try await libraryPage(offset: page * LibraryPage.size, limit: LibraryPage.size).catalogSongs
     }
 
     private func libraryPage(offset: Int, limit: Int) async throws -> LibraryPage {
@@ -82,12 +97,18 @@ private struct LibraryPage: Decodable {
     struct Meta: Decodable { let total: Int }
     struct Item: Decodable { let relationships: Relationships? }
     struct Relationships: Decodable { let catalog: Catalog? }
-    struct Catalog: Decodable { let data: [Song] }
+    struct Catalog: Decodable { let data: [CatalogSong]? }
+
+    /// Songs that Apple Music describes only partly are skipped instead of failing the page.
+    struct CatalogSong: Decodable {
+        let song: Song?
+        init(from decoder: any Decoder) throws { song = try? Song(from: decoder) }
+    }
 
     let data: [Item]
     let meta: Meta?
 
-    var catalogSongs: [Song] { data.flatMap { $0.relationships?.catalog?.data ?? [] } }
+    var catalogSongs: [Song] { data.flatMap { $0.relationships?.catalog?.data ?? [] }.compactMap(\.song) }
 }
 
 private extension MusicSource {

@@ -8,8 +8,8 @@ import Testing
 struct RunModelTests {
     private let defaults = UserDefaults(suiteName: UUID().uuidString)!
 
-    private func makeModel(_ music: StubMusic = StubMusic(), analyzer: any TempoAnalyzing = StubAnalyzer(fallback: 165)) -> RunModel {
-        RunModel(music: music, analyzer: analyzer, defaults: defaults)
+    private func makeModel(_ music: StubMusic = StubMusic(), analyzer: any TempoAnalyzing = StubAnalyzer(fallback: 165), creationTimeout: Duration = .seconds(30)) -> RunModel {
+        RunModel(music: music, analyzer: analyzer, defaults: defaults, creationTimeout: creationTimeout)
     }
 
     private func search(_ model: RunModel) async {
@@ -45,7 +45,10 @@ struct RunModelTests {
     @Test("Explains access problems", arguments: [
         (MusicAccessError.denied, RunProblem.accessDenied),
         (.subscriptionNeeded, .subscriptionNeeded),
-        (.syncLibraryOff, .syncLibraryOff)
+        (.syncLibraryOff, .syncLibraryOff),
+        (.restricted, .accessRestricted),
+        (.accountNeedsAttention, .accountNeedsAttention),
+        (.appNotAccepted, .appNotAccepted)
     ])
     func accessProblems(error: MusicAccessError, expected: RunProblem) async {
         let model = makeModel(StubMusic(accessError: error))
@@ -105,6 +108,15 @@ struct RunModelTests {
         #expect(model.playlist?.songs.isEmpty == false)
     }
 
+    @Test("Gives the songs back when Apple Music never answers")
+    func stalledCreate() async {
+        let model = makeModel(StubMusic(createStalls: true), creationTimeout: .milliseconds(50))
+        await search(model)
+        await model.createPlaylist()
+        #expect(model.phase == .review)
+        #expect(model.problem == .playlistNotCreated)
+    }
+
     @Test("Removing every song goes back to planning")
     func removeAll() async {
         let model = makeModel()
@@ -155,14 +167,16 @@ final class StubMusic: MusicService {
     private let accessDelay: Duration
     private let createDelay: Duration
     private let createFails: Bool
+    private let createStalls: Bool
     private let songLength: Duration
     private let names = Mutex<[String]>([])
 
-    init(accessError: MusicAccessError? = nil, accessDelay: Duration = .zero, createDelay: Duration = .zero, createFails: Bool = false, songLength: Duration = .zero) {
+    init(accessError: MusicAccessError? = nil, accessDelay: Duration = .zero, createDelay: Duration = .zero, createFails: Bool = false, createStalls: Bool = false, songLength: Duration = .zero) {
         self.accessError = accessError
         self.accessDelay = accessDelay
         self.createDelay = createDelay
         self.createFails = createFails
+        self.createStalls = createStalls
         self.songLength = songLength
     }
 
@@ -179,6 +193,12 @@ final class StubMusic: MusicService {
 
     func createPlaylist(named name: String, description: String, tracks: [Track]) async throws -> CreatedPlaylist {
         try await Task.sleep(for: createDelay)
+        if createStalls {
+            // Ignores cancellation, like a system call that never returns.
+            await withUnsafeContinuation { (continuation: UnsafeContinuation<Void, Never>) in
+                DispatchQueue.global().asyncAfter(deadline: .now() + 2) { continuation.resume() }
+            }
+        }
         if createFails { throw URLError(.timedOut) }
         names.withLock { $0.append(name) }
         return CreatedPlaylist(name: name, songCount: tracks.count, url: nil)

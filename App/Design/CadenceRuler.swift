@@ -13,7 +13,7 @@ struct CadenceRuler: View {
             ZStack(alignment: .topLeading) {
                 RulerTicks()
                 Capsule()
-                    .fill(.clementine)
+                    .fill(.clementineMark)
                     .frame(width: Self.markerWidth)
                     .offset(x: position * travel)
             }
@@ -89,7 +89,7 @@ struct RulerTicks: View {
                 let isFilled = progress > 0 && share <= progress
                 let width: CGFloat = isFilled ? 4 : 2
                 let tick = CGRect(x: 3 + share * (size.width - 6) - width / 2, y: size.height - height, width: width, height: height)
-                context.fill(Path(tick), with: .color(isFilled ? .clementine : .ink.opacity(isMajor ? 0.9 : 0.55)))
+                context.fill(Path(tick), with: .color(isFilled ? .clementineMark : .ink.opacity(isMajor ? 0.9 : 0.55)))
             }
         }
         .accessibilityHidden(true)

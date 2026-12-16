@@ -14,6 +14,10 @@ struct RootView: View {
         .foregroundStyle(.ink)
         .tint(.ink)
         .animation(.smooth(duration: 0.3), value: screenID)
+        .onChange(of: screenID) { _, screen in
+            // iOS pauses the search if the iPhone locks itself.
+            UIApplication.shared.isIdleTimerDisabled = screen == .searching
+        }
         .sensoryFeedback(.success, trigger: screenID) { _, new in new == .created }
         .alert(model.problem?.title ?? "", isPresented: showsProblem, presenting: model.problem) { problem in
             if problem.opensSettings {

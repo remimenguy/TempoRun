@@ -39,6 +39,10 @@ final class RunFlowTests: XCTestCase {
     }
 
     func testCancelReturnsToPlanning() {
+        app.terminate()
+        app.launchArguments.append("-slow")
+        app.launch()
+
         app.buttons["Find songs"].tap()
         let cancel = app.buttons["Cancel"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 5))

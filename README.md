@@ -43,6 +43,7 @@ To run on an iPhone, enable MusicKit first: see [Apple Music setup](docs/APPLE_M
 | Launch argument | Effect |
 | --- | --- |
 | `-demo` | Uses demo songs on a device (debug builds only) |
+| `-slow` | Slows the demo search down, to test cancelling |
 | `-live` | Uses Apple Music in the simulator |
 
 ## Test

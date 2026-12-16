@@ -32,7 +32,8 @@ a few minutes to apply the change.
 
 | What you see | What to do |
 | --- | --- |
-| "Apple Music didn't respond" on every search | Check that MusicKit is enabled for the App ID, then wait a few minutes |
+| "Apple Music didn't accept TempoRun" or "Apple Music didn't respond" on every search | Check that MusicKit is enabled for the App ID, then wait a few minutes |
+| "Apple Music needs your attention" | Open the Music app, sign in and accept any new terms |
 | "TempoRun can't use Apple Music" | In Settings, open TempoRun and allow Media & Apple Music |
 | "Sync Library is off" | Turn on Sync Library in the Music settings |
 | "Songs couldn't be checked" | Check the internet connection |

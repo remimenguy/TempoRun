@@ -20,8 +20,14 @@ public protocol MusicService: Sendable {
 
 public enum MusicAccessError: Error, Equatable {
     case denied
+    /// Blocked by Screen Time or a device profile.
+    case restricted
     case subscriptionNeeded
     case syncLibraryOff
+    /// Signed out, or new terms are waiting in the Music app.
+    case accountNeedsAttention
+    /// Apple Music refused the app itself, for example because MusicKit is not enabled for it.
+    case appNotAccepted
 }
 
 public struct CreatedPlaylist: Equatable, Sendable {

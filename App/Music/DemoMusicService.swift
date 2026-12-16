@@ -32,9 +32,12 @@ struct DemoMusicService: MusicService {
     func play(_ track: Track) async throws { try await Task.sleep(for: .seconds(30)) }
 }
 
+/// Launch with `-slow` to have time to cancel a search.
 struct DemoTempoAnalyzer: TempoAnalyzing {
+    private let delay: Duration = ProcessInfo.processInfo.arguments.contains("-slow") ? .seconds(10) : .milliseconds(250)
+
     func beatsPerMinute(of track: Track) async throws -> Double? {
-        try await Task.sleep(for: .milliseconds(250))
+        try await Task.sleep(for: delay)
         return DemoSong.all.first { $0.title == track.title }?.tempo
     }
 }

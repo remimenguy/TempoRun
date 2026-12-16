@@ -2,6 +2,10 @@ import AVFoundation
 import Foundation
 import MusicUnderstanding
 
+public enum TempoAnalysisError: Error {
+    case noResult
+}
+
 /// Measures tempo on the device from a song's 30 second preview.
 public struct PreviewTempoAnalyzer: TempoAnalyzing {
     /// Fetches a preview and returns a temporary file that the analyzer deletes.
@@ -26,8 +30,20 @@ public struct PreviewTempoAnalyzer: TempoAnalyzing {
         let file = try await download(previewURL)
         defer { try? FileManager.default.removeItem(at: file) }
 
-        let session = try await MusicUnderstandingSession(asset: AVURLAsset(url: file))
-        let tempo = try await session.analyze(for: [.rhythm]).rhythm?.beatsPerMinute.map(Double.init)
+        let rhythm: RhythmResult?
+        do {
+            let session = try await MusicUnderstandingSession(asset: AVURLAsset(url: file))
+            rhythm = try await session.analyze(for: [.rhythm]).rhythm
+        } catch {
+            try Task.checkCancellation()
+            throw error
+        }
+        // A cancelled analysis can also return an empty result instead of throwing.
+        // Remembering it would hide the song from every later search.
+        try Task.checkCancellation()
+        guard let rhythm else { throw TempoAnalysisError.noResult }
+
+        let tempo = rhythm.beatsPerMinute.map(Double.init)
         await cache.store(tempo, for: track.id)
         return tempo
     }

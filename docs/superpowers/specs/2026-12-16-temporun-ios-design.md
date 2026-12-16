@@ -62,7 +62,8 @@ expected values were recalled from memory, not taken from a reference database.
 | Surface | `#FFFFFF` | `#17403A` | Chips, round buttons |
 | Ink | `#0C3A34` | `#EDF2F0` | Text, selected chips |
 | Ink secondary | `#47665F` | `#A9C4BD` | Supporting text |
-| Accent | `#FF7A3D` | `#FF7A3D` | Main button, cadence marker |
+| Accent | `#FF7A3D` | `#FF7A3D` | Main button |
+| Accent mark | `#E8590C` | `#FF7A3D` | Cadence marker, search progress |
 | On accent | `#0C3A34` | `#0C3A34` | Text on the accent |
 
 Anybody for the cadence, titles and tempo figures; Instrument Sans for everything else.

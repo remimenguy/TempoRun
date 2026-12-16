@@ -22,10 +22,13 @@ public struct MatchedSong: Identifiable, Hashable, Sendable {
 public struct BuiltPlaylist: Equatable, Sendable {
     public var songs: [MatchedSong]
     public let targetDuration: TimeInterval
+    /// True when the search stopped early because songs could no longer be measured.
+    public let wasInterrupted: Bool
 
-    public init(songs: [MatchedSong], targetDuration: TimeInterval) {
+    public init(songs: [MatchedSong], targetDuration: TimeInterval, wasInterrupted: Bool = false) {
         self.songs = songs
         self.targetDuration = targetDuration
+        self.wasInterrupted = wasInterrupted
     }
 
     public var duration: TimeInterval { songs.reduce(0) { $0 + $1.track.duration } }
@@ -66,7 +69,7 @@ public struct PlaylistBuilder: Sendable {
         public var checkedSongs: Int
         public var songsPerArtist: Int
         public var concurrency: Int
-        /// Failures in a row before the search stops with an error.
+        /// Failures in a row before the search stops, because the phone is probably offline.
         public var consecutiveFailures: Int
 
         public init(checkedSongs: Int = 400, songsPerArtist: Int = 2, concurrency: Int = 4, consecutiveFailures: Int = 10) {
@@ -99,8 +102,9 @@ public struct PlaylistBuilder: Sendable {
             if selection.isFinished { break }
         }
         try Task.checkCancellation()
-        if selection.nothingMeasured { throw PlaylistBuilderError.analysisUnavailable }
-        return selection.playlist
+        let playlist = selection.playlist
+        if playlist.songs.isEmpty, selection.cannotMeasure { throw PlaylistBuilderError.analysisUnavailable }
+        return playlist
     }
 
     private func check(
@@ -128,9 +132,9 @@ public struct PlaylistBuilder: Sendable {
             for _ in 0..<limits.concurrency { startNext() }
             while let measurement = try await group.next() {
                 try Task.checkCancellation()
-                try selection.record(measurement)
+                selection.record(measurement)
                 await onProgress(selection.progress)
-                if selection.isCovered {
+                if selection.isCovered || selection.isInterrupted {
                     group.cancelAll()
                     return
                 }
@@ -169,8 +173,9 @@ private struct Selection {
     private var keptDuration: TimeInterval { kept.reduce(0) { $0 + $1.song.track.duration } }
 
     var isCovered: Bool { keptDuration >= plan.targetDuration }
-    var isFinished: Bool { isCovered || admitted >= limits.checkedSongs }
-    var nothingMeasured: Bool { checked > 0 && measured == 0 }
+    var isInterrupted: Bool { failuresInARow >= limits.consecutiveFailures }
+    var isFinished: Bool { isCovered || isInterrupted || admitted >= limits.checkedSongs }
+    var cannotMeasure: Bool { isInterrupted || (checked > 0 && measured == 0) }
 
     var progress: BuildProgress {
         BuildProgress(checkedSongs: checked, foundSongs: kept.count, foundDuration: keptDuration, targetDuration: plan.targetDuration)
@@ -178,7 +183,11 @@ private struct Selection {
 
     /// Songs in the order they were offered, whatever order their measurements finished in.
     var playlist: BuiltPlaylist {
-        BuiltPlaylist(songs: kept.sorted { $0.order < $1.order }.map(\.song), targetDuration: plan.targetDuration)
+        BuiltPlaylist(
+            songs: kept.sorted { $0.order < $1.order }.map(\.song),
+            targetDuration: plan.targetDuration,
+            wasInterrupted: isInterrupted && !isCovered
+        )
     }
 
     /// Returns the song's position in the search, or `nil` when it should not be measured.
@@ -193,11 +202,10 @@ private struct Selection {
         return admitted
     }
 
-    mutating func record(_ measurement: Measurement) throws {
+    mutating func record(_ measurement: Measurement) {
         checked += 1
         guard case .success(let tempo) = measurement.result else {
             failuresInARow += 1
-            if failuresInARow >= limits.consecutiveFailures { throw PlaylistBuilderError.analysisUnavailable }
             return
         }
         measured += 1

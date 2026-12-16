@@ -29,6 +29,9 @@ private struct StretchedNumber: View, Animatable {
     }
 
     private static let size: CGFloat = 206
+    private static let tracking = size * 0.012
+
+    @State private var availableWidth: CGFloat = .infinity
 
     var body: some View {
         let font = UIFont.anybody(size: Self.size, weight: 800, width: width)
@@ -36,13 +39,18 @@ private struct StretchedNumber: View, Animatable {
         // themselves so spacing around the figure matches the design.
         let lineCentre = (font.ascender - font.descender) / 2
         let digitCentre = font.ascender - font.capHeight / 2
-        Text(verbatim: String(number))
+        let text = String(number)
+        let naturalWidth = (text as NSString).size(withAttributes: [.font: font, .kern: Self.tracking]).width
+        Text(verbatim: text)
             .font(Font(font))
-            .tracking(Self.size * 0.012)
+            .tracking(Self.tracking)
             .lineLimit(1)
             .fixedSize()
             .offset(y: lineCentre - digitCentre)
             .frame(height: font.capHeight)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // The widest figures don't fit on narrow iPhones.
+            .scaleEffect(min(1, availableWidth / naturalWidth), anchor: .leading)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self, of: \.size.width) { availableWidth = $0 }
     }
 }
