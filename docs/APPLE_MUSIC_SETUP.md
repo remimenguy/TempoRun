@@ -26,7 +26,7 @@ a few minutes to apply the change.
 1. Increase `CURRENT_PROJECT_VERSION` in `project.yml`. Every upload needs a new number.
 2. Generate the project with `xcodegen generate`.
 3. In Xcode, choose **Product**, then **Archive**.
-4. In the Organizer, choose **Distribute App**, then **TestFlight Internal Only**.
+4. In the Organizer, choose **Distribute App**, then **App Store Connect**.
 
 ## Troubleshooting
 
