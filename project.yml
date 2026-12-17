@@ -4,10 +4,13 @@ options:
   deploymentTarget: { iOS: "27.0" }
   createIntermediateGroups: true
   generateEmptyDirectories: false
+# The team ID comes from Config/Local.xcconfig, which Git ignores. See Config/Signing.xcconfig.
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    DEVELOPMENT_TEAM: TEAM_ID
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: 1.0.0
     CURRENT_PROJECT_VERSION: 3

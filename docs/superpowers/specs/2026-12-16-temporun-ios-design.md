@@ -76,7 +76,7 @@ Sentence case, no shadows, no gradients, touch targets of at least 44 points.
 ## Constraints
 
 - iOS 27.0, iPhone, portrait, Swift 6 language mode, no third-party code.
-- Bundle ID `com.squarepebble.temporun`, team `TEAM_ID` (Squarepebble).
+- Bundle ID `com.squarepebble.temporun`, Squarepebble team (its ID lives in the ignored `Config/Local.xcconfig`).
 - MusicKit must be enabled for the App ID on the Apple Developer portal.
 - Creating playlists needs an Apple Music subscription with Sync Library on.
 

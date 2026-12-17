@@ -1,0 +1,9 @@
+// Signing for TempoRun.
+//
+// The Apple developer team ID stays out of the repository. To sign the app for an
+// iPhone or for TestFlight, create Config/Local.xcconfig, which Git ignores, with:
+//
+//     DEVELOPMENT_TEAM = YOUR_TEAM_ID
+//
+// Without it, the app still builds and runs in the simulator.
+#include? "Local.xcconfig"

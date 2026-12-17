@@ -14,4 +14,12 @@ xcuserdata/
 # Signing material never belongs in the repository
 *.p8
 *.p12
+*.cer
+*.certSigningRequest
 *.mobileprovision
+ExportOptions.plist
+.env
+.env.*
+
+# Your Apple developer team ID (see Config/Signing.xcconfig)
+Config/Local.xcconfig

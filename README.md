@@ -38,7 +38,13 @@ xcodegen generate && open TempoRun.xcodeproj
 ```
 
 In the simulator the app uses demo songs, because Apple Music needs a signed-in device.
-To run on an iPhone, enable MusicKit first: see [Apple Music setup](docs/APPLE_MUSIC_SETUP.md).
+To run on an iPhone, put your Apple developer team ID in `Config/Local.xcconfig`, which Git ignores:
+
+```bash
+echo 'DEVELOPMENT_TEAM = YOUR_TEAM_ID' > Config/Local.xcconfig
+```
+
+Then enable MusicKit: see [Apple Music setup](docs/APPLE_MUSIC_SETUP.md).
 
 | Launch argument | Effect |
 | --- | --- |

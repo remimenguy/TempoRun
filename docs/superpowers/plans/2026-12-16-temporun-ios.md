@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - iOS 27.0, macOS 27.0 for the package tests, iPhone only, portrait, Swift 6 language mode, no third-party code.
-- Bundle ID `com.squarepebble.temporun`, team `TEAM_ID`.
+- Bundle ID `com.squarepebble.temporun`, Squarepebble team (its ID lives in the ignored `Config/Local.xcconfig`).
 - Cadence 140 to 190; run length 15 to 180 in steps of 5; tempo tolerance 4%; at most 2 songs per artist; at most 400 songs checked.
 - All code, copy and documentation in English, sentence case.
 

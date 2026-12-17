@@ -23,10 +23,12 @@ a few minutes to apply the change.
 
 ## Upload to TestFlight
 
-1. Increase `CURRENT_PROJECT_VERSION` in `project.yml`. Every upload needs a new number.
-2. Generate the project with `xcodegen generate`.
-3. In Xcode, choose **Product**, then **Archive**.
-4. In the Organizer, choose **Distribute App**, then **App Store Connect**.
+1. Check that `Config/Local.xcconfig` holds your team ID (`DEVELOPMENT_TEAM = YOUR_TEAM_ID`).
+   Git ignores this file, so the team ID never lands in the repository.
+2. Increase `CURRENT_PROJECT_VERSION` in `project.yml`. Every upload needs a new number.
+3. Generate the project with `xcodegen generate`.
+4. In Xcode, choose **Product**, then **Archive**.
+5. In the Organizer, choose **Distribute App**, then **App Store Connect**.
 
 ## Troubleshooting
 
