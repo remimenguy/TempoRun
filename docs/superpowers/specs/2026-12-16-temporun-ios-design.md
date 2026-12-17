@@ -56,6 +56,8 @@ expected values were recalled from memory, not taken from a reference database.
 
 ## Look: Stride
 
+Replaced on 2026-12-17 by [the Lap design](2026-12-17-temporun-lap-design.md).
+
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
 | Ground | `#EDF2F0` | `#0B2420` | Background |

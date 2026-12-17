@@ -6,25 +6,19 @@ struct SearchView: View {
     let model: RunModel
     let progress: BuildProgress
 
+    private var foundMinutes: Int { Int((progress.foundDuration / 60).rounded()) }
+
     var body: some View {
         ActionScreen {
             VStack(alignment: .leading, spacing: 0) {
-                CadenceHeader(cadence: model.plan.cadence)
-                RulerTicks(progress: progress.fraction)
-                    .frame(height: 60)
-                    .padding(.top, 12)
-                    .animation(.smooth, value: progress.fraction)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Finding songs")
-                        .strideStyle(.title)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(status)
-                        .strideStyle(.body)
-                        .monospacedDigit()
-                        .foregroundStyle(.inkSecondary)
-                        .accessibilityAddTraits(.updatesFrequently)
-                }
-                .padding(.top, 28)
+                TopBar { AppleMusicBadge() }
+                Headline("Finding songs")
+                    .padding(.top, 20)
+                Text(status)
+                    .typeStyle(.body)
+                    .foregroundStyle(.inkSecondary)
+                    .padding(.top, 6)
+                found.padding(.top, 16)
             }
         } actions: {
             Button("Cancel", action: model.cancelSearch)
@@ -33,8 +27,49 @@ struct SearchView: View {
     }
 
     private var status: String {
-        guard progress.checkedSongs > 0 else { return "Asking Apple Music for songs" }
-        let found = Int((progress.foundDuration / 60).rounded())
-        return "\(found) of \(model.plan.minutes) minutes found, \(progress.checkedSongs) songs checked"
+        progress.checkedSongs == 0
+            ? "Asking Apple Music for songs."
+            : "Measuring each song’s tempo on your iPhone."
+    }
+
+    private var found: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ViewThatFits(in: .horizontal) {
+                HStack { foundTitle; Spacer(); cadence }
+                VStack(alignment: .leading, spacing: 4) { foundTitle; cadence }
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                BigFigure(duration: progress.foundDuration)
+                Text(verbatim: "of \(model.plan.minutes):00")
+                    .typeStyle(.unit)
+                    .foregroundStyle(.inkSecondary)
+            }
+            .padding(.top, 6)
+            RulerTicks(progress: progress.fraction)
+                .frame(height: 44)
+                .padding(.top, 4)
+                .animation(.smooth, value: progress.fraction)
+            Text(progress.checkedSongs == 1 ? "1 song checked" : "\(progress.checkedSongs) songs checked")
+                .typeStyle(.unit)
+                .foregroundStyle(.inkSecondary)
+                .monospacedDigit()
+                .padding(.top, 6)
+        }
+        .card()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(foundMinutes) of \(model.plan.minutes) minutes found, \(progress.checkedSongs) songs checked")
+        .accessibilityAddTraits(.updatesFrequently)
+    }
+
+    private var foundTitle: some View {
+        Text("Found")
+            .typeStyle(.callout)
+            .foregroundStyle(.inkSecondary)
+    }
+
+    private var cadence: some View {
+        Text("\(model.plan.cadence.stepsPerMinute) spm")
+            .typeStyle(.unit)
+            .foregroundStyle(.inkSecondary)
     }
 }

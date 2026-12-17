@@ -1,39 +1,34 @@
 import SwiftUI
 
-/// The one main action on a screen.
+/// The one main action on a screen, in Apple Music's pink.
 struct PrimaryButtonStyle: ButtonStyle {
-    var background = Color.clementine
-    var foreground = Color.onClementine
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .strideStyle(.button)
-            .foregroundStyle(foreground)
+            .labelStyle(.titleAndIcon)
+            .typeStyle(.button)
+            .foregroundStyle(.white)
             .multilineTextAlignment(.center)
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 60)
-            .background(background, in: .capsule)
+            .frame(maxWidth: .infinity, minHeight: 58)
+            .background(.appleMusicPink, in: .capsule)
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
             .contentShape(.capsule)
     }
 }
 
-extension ButtonStyle where Self == PrimaryButtonStyle {
-    /// For actions that lead to the Music app, in Apple Music's own colour.
-    static var appleMusic: PrimaryButtonStyle { PrimaryButtonStyle(background: .appleMusicPink, foreground: .white) }
-}
-
 struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .strideStyle(.button)
+            .typeStyle(.button)
             .foregroundStyle(.ink)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 60)
-            .background(.surface, in: .capsule)
+            .frame(maxWidth: .infinity, minHeight: 58)
+            .background(.card, in: .capsule)
             .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(.capsule)
     }
@@ -41,6 +36,7 @@ struct SecondaryButtonStyle: ButtonStyle {
 
 /// A round button that only shows a symbol. Always give its label a title for VoiceOver.
 struct RoundButtonStyle: ButtonStyle {
+    var background = Color.card
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -49,8 +45,8 @@ struct RoundButtonStyle: ButtonStyle {
             .font(.system(size: 17, weight: .bold))
             .foregroundStyle(.ink)
             .frame(width: 44, height: 44)
-            .background(.surface, in: .circle)
-            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.4)
+            .background(background, in: .circle)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.35)
             .contentShape(.circle)
     }
 }
@@ -63,12 +59,12 @@ struct Chip: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .strideStyle(.chip)
+                .typeStyle(.callout)
                 .foregroundStyle(isSelected ? .ground : .ink)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
                 .frame(minHeight: 44)
-                .background(isSelected ? .ink : .surface, in: .capsule)
+                .background(isSelected ? .ink : .card, in: .capsule)
                 .contentShape(.capsule)
         }
         .buttonStyle(.plain)

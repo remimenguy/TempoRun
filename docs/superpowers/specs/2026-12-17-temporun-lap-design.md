@@ -1,0 +1,61 @@
+# TempoRun: the Lap design
+
+Date: 2026-12-17. Replaces the "Look: Stride" section of
+[the first design](2026-12-16-temporun-ios-design.md). Nothing else in the app changes:
+the same four screens, the same rules for finding songs, the same Apple Music flow.
+
+## Why
+
+Rémi wanted a cleaner, more beautiful app that feels like a sports app (Strava), takes its
+calm from [Kairio](https://kairio.remimenguy.site), and shows clearly that it is made for
+Apple Music, through Apple Music's pink.
+
+## Approaches
+
+Three directions were drawn as mockups on the "TempoRun redesign" canvas:
+
+- **Lap:** closest to Kairio. Warm white page, large white cards, Sora titles ending in a
+  pink full stop, figures in a monospaced face like a stopwatch. Pink on Apple Music actions.
+- **Split:** Strava-like. A dark block for the cadence, wide italic figures, stats in a grid.
+- **Beat:** Apple Music forward. A pink cadence card and an all-pink final screen.
+
+Rémi picked **Lap**, and the metronome icon "adapted more for running".
+
+## Look
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Ground | `#F5F4F1` | `#111113` | Background |
+| Card | `#FFFFFF` | `#1D1D20` | Cards, chips, round buttons on the ground |
+| Ink | `#131316` | `#F5F4F1` | Text, ruler marks, selected chips |
+| Ink secondary | `#66666D` | `#A3A3AA` | Supporting text, labels |
+| Line | `#E4E2DE` | `#2E2E33` | Dividers inside cards |
+| Apple Music pink | `#FA243C` | `#FA243C` | Main buttons, cadence marker, search progress, the full stop |
+
+- **Type:** Sora SemiBold for the wordmark, titles and buttons. DM Mono Medium for every
+  figure (cadence, minutes, tempos, stats). SF Pro for running text. All of it scales with
+  the runner's text size.
+- **Titles** end with a pink full stop: "Plan your run.", "Finding songs.", "In Apple Music."
+- **Apple Music is visible everywhere:** an "Apple Music" badge at the top of the planning
+  screen, a subtitle that says what the app does, and every main button in Apple Music's
+  pink. "Open in Music" becomes "Open in Apple Music".
+- **Stats like a run summary:** the review screen shows songs, length and cadence side by
+  side, label above figure. The final screen shows the playlist cover made from four song
+  covers, with the same figures as small pills.
+- **Shapes:** cards with 24-point corners, capsule buttons 58 points high, no shadows, no
+  gradients, touch targets of at least 44 points.
+- **Motion:** the cadence figure rolls from one number to the next as the ruler moves.
+
+## Icon
+
+The metronome's body is drawn as a running track seen in perspective: an ink trapezoid
+with two dashed lane lines. The pink pendulum crosses it, outlined in the page colour. It
+must not look like the Music app's icon (a white note on pink), which Apple rejects.
+
+## Calls made without Rémi (easy to change)
+
+- Dark mode stays, with the dark palette above.
+- The search screen, which had no mockup, follows the same pattern: a card with the minutes
+  found in large figures and the ruler filling with pink.
+- Every main button is pink, including "Find songs", as in the mockups.
+- Build 3 of version 1.0.0, since 1.0.0 is not on the App Store yet.

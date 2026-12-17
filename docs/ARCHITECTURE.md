@@ -5,7 +5,7 @@ TempoRun has two parts.
 | Part | Holds | Tested with |
 | --- | --- | --- |
 | `TempoRunKit` (Swift package) | Cadence rules, playlist building, tempo measurement, screen state | `swift test` on the Mac |
-| `App` (iOS target) | SwiftUI screens, the Stride design, the MusicKit service | UI tests in the simulator |
+| `App` (iOS target) | SwiftUI screens, the Lap design, the MusicKit service | UI tests in the simulator |
 
 The package never imports MusicKit. It defines two protocols and the app supplies the real
 versions, so every rule can be tested without an Apple Music account.

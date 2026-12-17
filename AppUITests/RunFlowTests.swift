@@ -82,7 +82,7 @@ final class RunFlowTests: XCTestCase {
         try audit(behind: create)
 
         create.tap()
-        XCTAssertTrue(app.buttons["Open in Music"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Open in Apple Music"].waitForExistence(timeout: 5))
         try audit()
     }
 

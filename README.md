@@ -64,9 +64,10 @@ xcodebuild test -project TempoRun.xcodeproj -scheme TempoRun -destination 'platf
 
 - [Architecture](docs/ARCHITECTURE.md): how the code is organised and why
 - [Apple Music setup](docs/APPLE_MUSIC_SETUP.md): MusicKit, signing and TestFlight
-- [Design](docs/superpowers/specs/2026-12-16-temporun-ios-design.md): goals, rules and visual design
+- [Design](docs/superpowers/specs/2026-12-16-temporun-ios-design.md): goals and rules
+- [Look](docs/superpowers/specs/2026-12-17-temporun-lap-design.md): the Lap design, colours, type and icon
 
 ## License
 
-The code is under the [MIT License](LICENSE). The fonts Anybody and Instrument Sans are under
-the SIL Open Font License; their licenses are in `App/Resources/Fonts`.
+The code is under the [MIT License](LICENSE). The fonts Sora and DM Mono are under the SIL
+Open Font License; their licenses are in `App/Resources/Fonts`.

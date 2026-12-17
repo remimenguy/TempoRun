@@ -8,11 +8,17 @@ struct SetupView: View {
     var body: some View {
         ActionScreen {
             VStack(alignment: .leading, spacing: 0) {
-                CadenceHeader(cadence: model.plan.cadence)
-                CadenceRuler(cadence: $model.plan.cadence)
-                    .padding(.top, 12)
-                music.padding(.top, 28)
-                length.padding(.top, 22)
+                TopBar { AppleMusicBadge() }
+                Headline("Plan your run")
+                    .padding(.top, 20)
+                Text("Apple Music playlists that match your steps.")
+                    .typeStyle(.body)
+                    .foregroundStyle(.inkSecondary)
+                    .padding(.top, 6)
+                CadenceCard(cadence: $model.plan.cadence)
+                    .padding(.top, 16)
+                length.padding(.top, 12)
+                music.padding(.top, 22)
             }
         } actions: {
             Button("Find songs", action: model.findSongs)
@@ -22,9 +28,9 @@ struct SetupView: View {
     }
 
     private var music: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             Text("Music")
-                .strideStyle(.strong)
+                .typeStyle(.strong)
                 .accessibilityAddTraits(.isHeader)
             FlowLayout {
                 ForEach(MusicSource.allCases) { source in
@@ -41,6 +47,11 @@ struct SetupView: View {
             HStack { lengthTitle; Spacer(); lengthStepper }
             VStack(alignment: .leading, spacing: 12) { lengthTitle; lengthStepper }
         }
+        .padding(.vertical, 14)
+        .padding(.leading, 20)
+        .padding(.trailing, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.card, in: .rect(cornerRadius: 24))
         .accessibilityElement()
         .accessibilityLabel("Run length")
         .accessibilityValue(model.plan.targetDuration.minutesText)
@@ -54,7 +65,7 @@ struct SetupView: View {
     }
 
     private var lengthTitle: some View {
-        Text("Run length").strideStyle(.strong)
+        Text("Run length").typeStyle(.strong)
     }
 
     private var lengthStepper: some View {
@@ -62,14 +73,15 @@ struct SetupView: View {
             Button("Shorter", systemImage: "minus") { changeLength(by: -RunPlan.minuteStep) }
                 .disabled(model.plan.minutes <= RunPlan.supportedMinutes.lowerBound)
             Text("\(model.plan.minutes) min")
-                .strideStyle(.strong)
-                .monospacedDigit()
+                .typeStyle(.value)
+                .contentTransition(.numericText(value: Double(model.plan.minutes)))
+                .animation(.snappy(duration: 0.2), value: model.plan.minutes)
                 .fixedSize()
-                .frame(minWidth: 78)
+                .frame(minWidth: 76)
             Button("Longer", systemImage: "plus") { changeLength(by: RunPlan.minuteStep) }
                 .disabled(model.plan.minutes >= RunPlan.supportedMinutes.upperBound)
         }
-        .buttonStyle(RoundButtonStyle())
+        .buttonStyle(RoundButtonStyle(background: .ground))
         .buttonRepeatBehavior(.enabled)
         .sensoryFeedback(.selection, trigger: model.plan.minutes)
     }
@@ -79,27 +91,55 @@ struct SetupView: View {
     }
 }
 
-/// The wordmark and the cadence, shared by the planning and search screens.
-struct CadenceHeader: View {
-    let cadence: Cadence
+/// The cadence in large figures, its effort, and the ruler that sets it.
+private struct CadenceCard: View {
+    @Binding var cadence: Cadence
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("TempoRun")
-                .strideStyle(.wordmark)
-                .accessibilityAddTraits(.isHeader)
-            CadenceFigure(cadence: cadence)
-                .padding(.top, 36)
-            ViewThatFits(in: .horizontal) {
-                HStack { unit; Spacer(); effort }
-                VStack(alignment: .leading) { unit; effort }
+            VStack(alignment: .leading, spacing: 6) {
+                ViewThatFits(in: .horizontal) {
+                    HStack { title; Spacer(); effort }
+                    VStack(alignment: .leading, spacing: 4) { title; effort }
+                }
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    BigFigure(value: cadence.stepsPerMinute)
+                    Text("spm")
+                        .typeStyle(.unit)
+                        .foregroundStyle(.inkSecondary)
+                }
             }
-            .padding(.top, 28)
-            .accessibilityElement()
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(cadence.stepsPerMinute) steps per minute, \(cadence.effort.title)")
+
+            CadenceRuler(cadence: $cadence)
+                .padding(.top, 4)
+            HStack {
+                Text(verbatim: String(Cadence.supported.lowerBound))
+                Spacer()
+                Text(verbatim: String(Cadence.supported.upperBound))
+            }
+            .typeStyle(.unit)
+            .foregroundStyle(.inkSecondary)
+            .padding(.top, 6)
+            .accessibilityHidden(true)
         }
+        .card()
     }
 
-    private var unit: some View { Text("steps per minute").strideStyle(.body) }
-    private var effort: some View { Text(cadence.effort.title).strideStyle(.strong) }
+    private var title: some View {
+        Text("Cadence")
+            .typeStyle(.callout)
+            .foregroundStyle(.inkSecondary)
+    }
+
+    private var effort: some View {
+        HStack(spacing: 7) {
+            Circle()
+                .fill(.appleMusicPink)
+                .frame(width: 8, height: 8)
+            Text(cadence.effort.title)
+                .typeStyle(.callout)
+        }
+    }
 }

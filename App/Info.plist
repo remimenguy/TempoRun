@@ -26,8 +26,8 @@
 	<string>TempoRun finds songs that match your running cadence and saves your playlists in Apple Music.</string>
 	<key>UIAppFonts</key>
 	<array>
-		<string>Anybody.ttf</string>
-		<string>InstrumentSans.ttf</string>
+		<string>Sora.ttf</string>
+		<string>DMMono-Medium.ttf</string>
 	</array>
 	<key>UILaunchScreen</key>
 	<dict>

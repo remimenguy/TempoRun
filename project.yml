@@ -10,7 +10,7 @@ settings:
     DEVELOPMENT_TEAM: TEAM_ID
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: 1.0.0
-    CURRENT_PROJECT_VERSION: 2
+    CURRENT_PROJECT_VERSION: 3
     ENABLE_USER_SCRIPT_SANDBOXING: YES
 packages:
   TempoRunKit: { path: TempoRunKit }
@@ -31,7 +31,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         NSAppleMusicUsageDescription: TempoRun finds songs that match your running cadence and saves your playlists in Apple Music.
-        UIAppFonts: [Anybody.ttf, InstrumentSans.ttf]
+        UIAppFonts: [Sora.ttf, DMMono-Medium.ttf]
         UILaunchScreen: { UIColorName: Ground }
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     settings:

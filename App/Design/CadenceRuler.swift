@@ -13,7 +13,7 @@ struct CadenceRuler: View {
             ZStack(alignment: .topLeading) {
                 RulerTicks()
                 Capsule()
-                    .fill(.clementineMark)
+                    .fill(.appleMusicPink)
                     .frame(width: Self.markerWidth)
                     .offset(x: position * travel)
             }
@@ -21,7 +21,7 @@ struct CadenceRuler: View {
             .onTapGesture { setCadence(at: $0.x, travel: travel) }
             .gesture(HorizontalPan { setCadence(at: $0, travel: travel) })
         }
-        .frame(height: 60)
+        .frame(height: 44)
         .sensoryFeedback(.selection, trigger: cadence)
         .accessibilityRepresentation {
             Slider(value: sliderValue, in: Double(Cadence.supported.lowerBound)...Double(Cadence.supported.upperBound), step: 1) {
@@ -74,7 +74,7 @@ private struct HorizontalPan: UIGestureRecognizerRepresentable {
     }
 }
 
-/// The ruler's marks. With `progress` set, marks fill with colour from the left.
+/// The ruler's marks. With `progress` set, marks fill with pink from the left.
 struct RulerTicks: View {
     var progress: Double = 0
 
@@ -89,7 +89,7 @@ struct RulerTicks: View {
                 let isFilled = progress > 0 && share <= progress
                 let width: CGFloat = isFilled ? 4 : 2
                 let tick = CGRect(x: 3 + share * (size.width - 6) - width / 2, y: size.height - height, width: width, height: height)
-                context.fill(Path(tick), with: .color(isFilled ? .clementineMark : .ink.opacity(isMajor ? 0.9 : 0.55)))
+                context.fill(Path(tick), with: .color(isFilled ? .appleMusicPink : .ink.opacity(isMajor ? 0.9 : 0.4)))
             }
         }
         .accessibilityHidden(true)

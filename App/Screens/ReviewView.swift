@@ -10,7 +10,7 @@ struct ReviewView: View {
     var body: some View {
         List {
             header
-                .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 14, trailing: 24))
+                .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 10, trailing: 20))
                 .plainRow()
             ForEach(model.playlist?.songs ?? []) { song in
                 SongRow(
@@ -19,7 +19,7 @@ struct ReviewView: View {
                     togglePlaying: { model.togglePlaying(song) },
                     remove: { remove(song) }
                 )
-                    .listRowInsets(EdgeInsets(top: 9, leading: 24, bottom: 9, trailing: 24))
+                    .listRowInsets(EdgeInsets(top: 7, leading: 20, bottom: 7, trailing: 20))
                     .plainRow()
                     .swipeActions {
                         Button("Remove", role: .destructive) { remove(song) }
@@ -31,12 +31,14 @@ struct ReviewView: View {
         .environment(\.defaultMinListRowHeight, 0)
         .disabled(isCreating)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            Button(isCreating ? "Creating playlist" : "Create in Apple Music") {
+            Button {
                 Task { await model.createPlaylist() }
+            } label: {
+                Label(isCreating ? "Creating playlist" : "Create in Apple Music", systemImage: "music.note")
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(isCreating)
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .background(.ground)
         }
@@ -54,13 +56,21 @@ struct ReviewView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Button("Back", systemImage: "chevron.left", action: model.startOver)
-                .buttonStyle(RoundButtonStyle())
+        VStack(alignment: .leading, spacing: 0) {
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    backButton
+                    Spacer()
+                    Text("Tap a cover to listen")
+                        .typeStyle(.caption)
+                        .foregroundStyle(.inkSecondary)
+                }
+                backButton
+            }
             TextField("Playlist name", text: $model.playlistName, axis: .vertical)
-                .strideStyle(.title)
+                .typeStyle(.name)
                 .submitLabel(.done)
-                .padding(.top, 12)
+                .padding(.top, 16)
                 .accessibilityLabel("Playlist name")
                 .onChange(of: model.playlistName) { _, name in
                     // A vertical text field inserts a line break on Return. Treat it as Done.
@@ -69,15 +79,20 @@ struct ReviewView: View {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
             if let playlist = model.playlist {
-                Text(playlist.summary)
-                    .strideStyle(.body)
-                    .foregroundStyle(.inkSecondary)
+                RunStats(songs: playlist.songs.count, minutes: playlist.minutes, cadence: model.plan.cadence.stepsPerMinute)
+                    .padding(.top, 14)
                 if !playlist.coversRun {
                     Text(shortfall(of: playlist))
-                        .strideStyle(.body)
+                        .typeStyle(.body)
+                        .padding(.top, 12)
                 }
             }
         }
+    }
+
+    private var backButton: some View {
+        Button("Back", systemImage: "chevron.left", action: model.startOver)
+            .buttonStyle(RoundButtonStyle())
     }
 }
 
@@ -90,21 +105,17 @@ private struct SongRow: View {
     var body: some View {
         HStack(spacing: 14) {
             Button(action: togglePlaying) {
-                AsyncImage(url: song.track.artworkURL) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    Color.surface
-                }
-                .frame(width: 48, height: 48)
-                .clipShape(.rect(cornerRadius: 8))
-                .overlay {
-                    Image(systemName: isPlaying ? "stop.fill" : "play.fill")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundStyle(.ink)
-                        .frame(width: 28, height: 28)
-                        .background(.ground, in: .circle)
-                }
-                .contentShape(.rect)
+                Artwork(url: song.track.artworkURL)
+                    .frame(width: 52, height: 52)
+                    .clipShape(.rect(cornerRadius: 10))
+                    .overlay {
+                        Image(systemName: isPlaying ? "stop.fill" : "play.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(isPlaying ? .white : .ink)
+                            .frame(width: 26, height: 26)
+                            .background(isPlaying ? AnyShapeStyle(.appleMusicPink) : AnyShapeStyle(.card), in: .circle)
+                    }
+                    .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isPlaying ? "Stop \(song.track.title)" : "Play \(song.track.title)")
@@ -112,20 +123,20 @@ private struct SongRow: View {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(song.track.title)
-                        .strideStyle(.strong)
+                        .typeStyle(.songTitle)
                         .lineLimit(1)
                     Text(song.track.artist)
-                        .strideStyle(.caption)
+                        .typeStyle(.caption)
                         .foregroundStyle(.inkSecondary)
                         .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(verbatim: String(song.stepsPerMinute))
-                    .strideStyle(.figure)
+                    .typeStyle(.value)
                     .fixedSize()
             }
-            .frame(minHeight: 48)
+            .frame(minHeight: 52)
             .contentShape(.rect)
             .accessibilityElement()
             .accessibilityAddTraits(.isStaticText)
@@ -137,9 +148,8 @@ private struct SongRow: View {
 }
 
 extension BuiltPlaylist {
-    var summary: String {
-        "\(songs.count == 1 ? "1 song" : "\(songs.count) songs"), \(duration.minutesText)"
-    }
+    /// The playlist's length in whole minutes.
+    var minutes: Int { Int((duration / 60).rounded()) }
 }
 
 private extension View {
