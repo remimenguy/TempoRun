@@ -49,12 +49,12 @@ Rémi picked **Lap**, and the metronome icon "adapted more for running".
 
 ## Icon
 
-Build 6 (2026-12-18, chosen by Rémi after several rounds): the bend of a pink athletics track
+Build 7 (2026-12-18, chosen by Rémi after several rounds): the bend of a pink athletics track
 through the bottom-left corner, its centre on the diagonal so it meets the left and bottom edges at
 the same distance from the corner, with four lanes between five lines in the page colour. Build
-5's big eighth note sits in the middle on top, without its speed lines, with a thin border in the
-page colour so it stays clear over the lane lines. Dark version: #111113 page, light note. The note
-is never white on a solid pink field, so it can't be mistaken for the Music app's icon.
+5's big eighth note sits in the middle on top: no speed lines, no border, 22% larger and leaning 9°.
+Its stem, head and flag overlap with no gap. Dark version: #111113 page, light note. The note is
+never white on a solid pink field, so it can't be mistaken for the Music app's icon.
 `tools/make-app-icon.swift` draws both files.
 
 ## Calls made without Rémi (easy to change)

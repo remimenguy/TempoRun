@@ -1,9 +1,9 @@
 // Draws TempoRun's app icon: the pink athletics track bending through the bottom-left corner (four
-// lanes between five white lines), with build 5's big eighth note centred on top, without its speed lines.
-// The note has a thin border in the background colour so it stays clear where it crosses the lane lines.
+// lanes between five white lines), with build 5's big eighth note centred on top, without its speed lines
+// and without any border, 22% larger and leaning 9°.
 // Usage: swift tools/make-app-icon.swift <output folder> [note-only]   → AppIcon.png and AppIcon-Dark.png
 // Copy both into App/Resources/Assets.xcassets/AppIcon.appiconset. "note-only" draws the note alone,
-// to measure it; NOTE_DX and NOTE_DY (environment) override the offset that centres it.
+// to measure it; NOTE_DX, NOTE_DY, NOTE_SCALE and NOTE_LEAN (environment) override the defaults.
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -24,9 +24,8 @@ let lanes = (0..<5).map { 700 + CGFloat($0) * space }
 let trackInner = lanes[0] - space, trackOuter = lanes[4] + space
 
 // The note, as drawn in build 5 (mockup grid), moved so its bounding box sits in the middle of the icon.
-let noteOffset = CGPoint(x: CGFloat(Double(ProcessInfo.processInfo.environment["NOTE_DX"] ?? "-22")!),
-                         y: CGFloat(Double(ProcessInfo.processInfo.environment["NOTE_DY"] ?? "-1")!))
-let halo: CGFloat = 18
+let noteOffset = CGPoint(x: CGFloat(Double(ProcessInfo.processInfo.environment["NOTE_DX"] ?? "-27")!),
+                         y: CGFloat(Double(ProcessInfo.processInfo.environment["NOTE_DY"] ?? "0")!))
 
 // The notehead's widest point on the right, from its ellipse (rx 132, ry 96, tilted -22° at 470,700):
 // x ≈ 597.6 at y ≈ 677.7. The stem's right edge stops just inside it and the stem runs down to that
@@ -35,18 +34,24 @@ let halo: CGFloat = 18
 let stem = CGRect(x: 545, y: 250, width: 52, height: 678 - 250)
 let flagStart = CGPoint(x: 571, y: 250)
 
+let noteLean = CGFloat(Double(ProcessInfo.processInfo.environment["NOTE_LEAN"] ?? "9")!)
+let noteScale = CGFloat(Double(ProcessInfo.processInfo.environment["NOTE_SCALE"] ?? "1.22")!)
+
 func drawNote(_ ctx: CGContext, fill: CGColor, border: CGColor) {
     ctx.saveGState()
+    ctx.translateBy(x: 512, y: 512)
+    ctx.scaleBy(x: noteScale, y: noteScale)
+    ctx.translateBy(x: -512, y: -512)
     ctx.translateBy(x: noteOffset.x, y: noteOffset.y)
     ctx.translateBy(x: 512, y: 512)
-    ctx.rotate(by: radians(14))
+    ctx.rotate(by: radians(noteLean))
     ctx.translateBy(x: -512, y: -512)
 
     let flag = CGMutablePath()
     flag.move(to: flagStart)
     flag.addCurve(to: CGPoint(x: 713, y: 520), control1: CGPoint(x: 687, y: 290), control2: CGPoint(x: 767, y: 380))
 
-    for (paint, grow) in [(border, halo), (fill, CGFloat(0))] {
+    for (paint, grow) in [(fill, CGFloat(0))] {
         ctx.setFillColor(paint)
         ctx.setStrokeColor(paint)
         // Notehead.
