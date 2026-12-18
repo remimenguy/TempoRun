@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TempoRun : des playlists Apple Music au rythme de ta course</title>
+<meta name="description" content="TempoRun crée des playlists Apple Music dont chaque morceau tombe sur ta cadence de course. Application iPhone en bêta sur TestFlight.">
+<meta name="theme-color" content="#F5F4F1">
+<link rel="canonical" href="https://temporun.remimenguy.site/">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://temporun.remimenguy.site/">
+<meta property="og:title" content="TempoRun">
+<meta property="og:description" content="Des playlists Apple Music au rythme de ta course. Bêta iPhone sur TestFlight.">
+<meta property="og:image" content="https://temporun.remimenguy.site/apple-touch-icon.png">
+<link rel="preload" href="/fonts/Sora.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+
+<header class="bar">
+  <a class="wordmark" href="#top" aria-label="TempoRun, haut de la page">TempoRun<span class="stop">.</span></a>
+  <a class="pill" href="https://testflight.apple.com/join/9sY9PkPJ">Installer la bêta</a>
+</header>
+
+<main id="top">
+
+  <!-- The run: a sticky scene. Scrolling moves the runners round the bend and the cadence up. -->
+  <section class="run" aria-labelledby="run-title">
+    <div class="stage">
+      <svg class="track" viewBox="0 0 1000 1000" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+        <path class="band" d=""></path>
+        <g class="lanes"></g>
+        <path class="finish" d=""></path>
+        <g class="runners"></g>
+      </svg>
+
+      <div class="intro">
+        <img class="intro-icon" src="/assets/icon.webp" width="72" height="72" alt="">
+        <h1 id="run-title">Ta musique au rythme de tes pas<span class="stop">.</span></h1>
+        <p class="lead">TempoRun crée des playlists Apple Music dont chaque morceau tombe sur ta cadence de course.</p>
+        <p class="cta-row">
+          <a class="button" href="https://testflight.apple.com/join/9sY9PkPJ">Installer la bêta</a>
+        </p>
+      </div>
+
+      <div class="cadence" aria-hidden="true">
+        <p class="cadence-label"><span class="beat"></span>Ta cadence</p>
+        <p class="cadence-figure"><span class="spm">165</span><span class="unit">pas/min</span></p>
+        <div class="ruler"><span class="marker"></span></div>
+        <p class="cadence-note"><span class="effort">Allure régulière</span>. Fais défiler pour changer d’allure.</p>
+      </div>
+
+      <div class="songs">
+        <h2 class="songs-title">Ta playlist à <span class="spm">165</span> pas par minute<span class="stop">.</span></h2>
+        <ol class="song-list"></ol>
+        <p class="fine">TempoRun garde un morceau quand son tempo, ou deux fois son tempo, tombe à 4 % près sur ta cadence. Tempos mesurés par l’app sur leurs extraits ; pochettes d’illustration.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Three steps, a real sequence: the phone stays put while the steps scroll by. -->
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title" class="section-title">Trois gestes, et c’est parti<span class="stop">.</span></h2>
+    <div class="how-grid">
+      <div class="steps-col">
+      <div class="lane-line" aria-hidden="true"><span class="lane-runner"></span></div>
+      <ol class="steps">
+        <li class="step" data-screen="0">
+          <span class="step-number">1</span>
+          <h3>Choisis ta foulée<span class="stop">.</span></h3>
+          <p>Règle ta cadence entre 140 et 190 pas par minute, la durée de ta course et tes styles de musique, ou ta propre bibliothèque.</p>
+          <ul class="facts"><li>140 à 190 pas/min</li><li>15 min à 3 h</li><li>Pop, Rock, Hip-hop, Électro, R&amp;B, Latin, Afrobeats</li><li>Ta bibliothèque</li></ul>
+          <img class="step-shot" src="/assets/screen-plan.webp" width="720" height="1467" alt="Écran Plan your run : cadence à 165 pas par minute, 35 minutes, Pop et Rock" loading="lazy">
+        </li>
+        <li class="step" data-screen="1">
+          <span class="step-number">2</span>
+          <h3>TempoRun écoute pour toi<span class="stop">.</span></h3>
+          <p>L’app cherche des morceaux sur Apple Music et mesure le tempo de chacun, directement sur ton iPhone. Rien ne quitte ton téléphone.</p>
+          <ul class="facts"><li>Tempo mesuré sur l’iPhone</li><li>Tempo ou double tempo, à 4 % près</li><li>2 morceaux par artiste au plus</li></ul>
+          <img class="step-shot" src="/assets/screen-search.webp" width="720" height="1467" alt="Écran Finding songs : 26 minutes trouvées sur 35, 12 morceaux vérifiés" loading="lazy">
+        </li>
+        <li class="step" data-screen="2">
+          <span class="step-number">3</span>
+          <h3>Ta playlist est prête<span class="stop">.</span></h3>
+          <p>Touche une pochette pour écouter un extrait, retire ce qui ne te plaît pas, puis enregistre la playlist dans Apple Music.</p>
+          <ul class="facts"><li>Extraits à l’écoute</li><li>Un geste pour retirer un morceau</li><li>Enregistrée dans ta bibliothèque</li></ul>
+          <img class="step-shot" src="/assets/screen-playlist.webp" width="720" height="1462" alt="Playlist Steady run 165 : cinq morceaux entre 160 et 171 de tempo, bouton Create in Apple Music" loading="lazy">
+        </li>
+      </ol>
+      </div>
+      <div class="phone-wrap" aria-hidden="true">
+        <div class="phone-stage">
+        <svg class="track track-behind" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+          <path class="band" d=""></path>
+          <g class="lanes"></g>
+        </svg>
+        <div class="phone">
+          <img class="screen is-active" src="/assets/screen-plan.webp" width="720" height="1467" alt="">
+          <img class="screen" src="/assets/screen-search.webp" width="720" height="1467" alt="" loading="lazy">
+          <img class="screen" src="/assets/screen-playlist.webp" width="720" height="1462" alt="" loading="lazy">
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home" aria-labelledby="home-title">
+    <div class="home-text">
+      <h2 id="home-title" class="section-title">Depuis l’écran d’accueil<span class="stop">.</span></h2>
+      <p>Le widget lance une playlist à la cadence et à la durée que tu lui donnes. Pose-en un par type de sortie : footing, fractionné, sortie longue.</p>
+      <p>Un appui long sur l’icône propose « New playlist », qui relance une recherche avec ton dernier réglage.</p>
+    </div>
+    <img class="widget" src="/assets/widget.webp" width="880" height="465" alt="Widget TempoRun sur l’écran d’accueil : 165 pas par minute, 35 minutes, bouton New playlist" loading="lazy">
+  </section>
+
+  <section class="install" id="installer" aria-labelledby="install-title">
+    <div class="install-text">
+      <img src="/assets/icon.webp" width="112" height="112" alt="Icône de TempoRun" loading="lazy">
+      <h2 id="install-title" class="section-title">Installer la bêta<span class="stop">.</span></h2>
+      <p>TempoRun est en test sur TestFlight. Il te faut un iPhone sous iOS 27 et un abonnement Apple Music, avec la synchronisation de la bibliothèque activée.</p>
+      <p><a class="button" href="https://testflight.apple.com/join/9sY9PkPJ">Installer la bêta</a></p>
+    </div>
+    <!-- A straight track across the screen: it draws itself from the left as the text arrives. -->
+    <div class="straight" aria-hidden="true">
+      <i style="top: 12%"></i><i style="top: 31%"></i><i style="top: 50%"></i><i style="top: 69%"></i><i style="top: 88%"></i>
+      <b class="finish-line"></b>
+      <span class="sprinter" style="top: 21.5%; left: 64%"></span>
+      <span class="sprinter" style="top: 40.5%; left: 71%"></span>
+      <span class="sprinter" style="top: 59.5%; left: 58%"></span>
+      <span class="sprinter" style="top: 78.5%; left: 67%"></span>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>Fait par <a href="https://remimenguy.site/">Rémi Menguy</a>.</p>
+  <p><a href="https://github.com/remimenguy/TempoRun">Code source sur GitHub</a></p>
+</footer>
+
+</body>
+</html>

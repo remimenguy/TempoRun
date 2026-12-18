@@ -1,0 +1,9 @@
+{
+  // TempoRun's site: static files only, served by Cloudflare on their own address.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "temporun-site",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "routes": [{ "pattern": "temporun.remimenguy.site", "custom_domain": true }],
+  "workers_dev": false
+}

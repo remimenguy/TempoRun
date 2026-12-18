@@ -23,3 +23,7 @@ ExportOptions.plist
 
 # Your Apple developer team ID (see Config/Signing.xcconfig)
 Config/Local.xcconfig
+
+# Raw captures for the site, and Wrangler's local state
+site/shots/
+.wrangler/
