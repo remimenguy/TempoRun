@@ -49,11 +49,11 @@ Rémi picked **Lap**, and the metronome icon "adapted more for running".
 
 ## Icon
 
-The cadence ruler from the first icon, redrawn in the Lap colours (2026-12-18, at Rémi's
-request, replacing the running-track metronome of build 3): seven rounded ink bars on the
-page colour, the tallest in the middle in Apple Music pink, like the ruler on the planning
-screen. A dark version (light bars on #111113) shows when the Home Screen is dark. It must
-not look like the Music app's icon (a white note on pink), which Apple rejects.
+"Croche lancée" (2026-12-18, build 5, chosen by Rémi from five running-and-music ideas): an
+ink eighth note leaning 14° forward, with three rounded Apple Music pink speed lines behind
+it, on the page colour. The dark version has a light note on #111113; the lines stay pink.
+It replaces the cadence ruler of build 4. It must not look like the Music app's icon (a white
+note on pink), which Apple rejects, so the note is never white on pink.
 
 ## Calls made without Rémi (easy to change)
 
