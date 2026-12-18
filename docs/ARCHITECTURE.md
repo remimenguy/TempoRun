@@ -1,11 +1,15 @@
 # Architecture
 
-TempoRun has two parts.
+TempoRun has three parts.
 
 | Part | Holds | Tested with |
 | --- | --- | --- |
 | `TempoRunKit` (Swift package) | Cadence rules, playlist building, tempo measurement, screen state | `swift test` on the Mac |
-| `App` (iOS target) | SwiftUI screens, the Lap design, the MusicKit service | UI tests in the simulator |
+| `App` (iOS target) | SwiftUI screens, the Lap design, the MusicKit service, the Home Screen quick action | UI tests in the simulator |
+| `Widget` (WidgetKit extension) | The "New playlist" widget for the Home Screen and the Lock Screen | By hand in the simulator |
+
+`Shared/NewPlaylistLink.swift` is compiled into both the app and the widget. The widget does
+not link `TempoRunKit`, which carries the audio analysis, so it stays light.
 
 The package never imports MusicKit. It defines two protocols and the app supplies the real
 versions, so every rule can be tested without an Apple Music account.
@@ -39,6 +43,12 @@ setup -> searching -> review -> creating -> created
 
 A failed search returns to `setup`. A failed creation returns to `review` with the songs kept.
 `RunProblem` holds the wording for every failure.
+
+`startNewPlaylist(cadence:minutes:)` jumps from any phase to `searching`, except while a
+playlist is being saved. The quick action and the widget both reach it: the widget opens
+`temporun://new-playlist?cadence=172&minutes=20`, and the quick action, which UIKit hands to
+the scene delegate, becomes the same request without values, so the last plan is kept. A
+widget's values become the plan, so the quick action then repeats the last run.
 
 ## Decisions
 

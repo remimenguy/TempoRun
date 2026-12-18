@@ -28,6 +28,12 @@ final class RunFlowTests: XCTestCase {
         XCTAssertTrue(app.buttons["Find songs"].waitForExistence(timeout: 5))
     }
 
+    func testWidgetLinkStartsAPlaylistAtItsCadence() {
+        app.open(URL(string: "temporun://new-playlist?cadence=172&minutes=20")!)
+        XCTAssertTrue(app.buttons["Create in Apple Music"].waitForExistence(timeout: 15))
+        XCTAssertEqual(app.textFields.firstMatch.value as? String, "Fast run 172")
+    }
+
     func testDraggingTheRulerSetsTheCadence() {
         let ruler = app.sliders["Cadence"]
         XCTAssertEqual(ruler.value as? String, "165 steps per minute, Steady run")

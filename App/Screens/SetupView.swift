@@ -8,7 +8,7 @@ struct SetupView: View {
     var body: some View {
         ActionScreen {
             VStack(alignment: .leading, spacing: 0) {
-                TopBar { AppleMusicBadge() }
+                TopBar()
                 Headline("Plan your run")
                     .padding(.top, 20)
                 Text("Apple Music playlists that match your steps.")

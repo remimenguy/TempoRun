@@ -62,6 +62,17 @@ public final class RunModel {
         search = Task { await runSearch(for: plan) }
     }
 
+    /// Starts a new playlist straight away, whatever screen is showing. The Home Screen quick
+    /// action and the widget use it. A cadence or length, when given, replaces the plan's; the
+    /// music sources stay the runner's own. A playlist being saved in Apple Music is never cut off.
+    public func startNewPlaylist(cadence: Cadence? = nil, minutes: Int? = nil) {
+        guard phase != .creating else { return }
+        startOver()
+        if let cadence { plan.cadence = cadence }
+        if let minutes { plan.minutes = minutes }
+        findSongs()
+    }
+
     public func cancelSearch() {
         guard case .searching = phase else { return }
         search?.cancel()

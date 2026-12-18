@@ -7,7 +7,7 @@ enum TypeStyle {
     /// DM Mono: every figure, like a stopwatch.
     case figure, stat, value, unit
     /// SF Pro: running text.
-    case body, callout, strong, songTitle, caption, label, badge
+    case body, callout, strong, songTitle, caption, label
 
     private var size: CGFloat {
         switch self {
@@ -19,7 +19,7 @@ enum TypeStyle {
         case .figure: 80
         case .stat: 24
         case .value: 17
-        case .unit, .label, .badge: 13
+        case .unit, .label: 13
         case .body, .callout: 15
         case .strong: 17
         case .songTitle: 16
@@ -50,7 +50,7 @@ enum TypeStyle {
         case .strong, .value: .body
         case .songTitle: .callout
         case .body, .callout, .caption: .subheadline
-        case .unit, .label, .badge: .footnote
+        case .unit, .label: .footnote
         }
     }
 
@@ -59,7 +59,7 @@ enum TypeStyle {
         case .wordmark, .title, .name, .cardTitle, .button: .sora(size: size, weight: 600)
         case .figure, .stat, .value, .unit: .dmMono(size: size)
         case .body, .caption, .label: .systemFont(ofSize: size, weight: .regular)
-        case .callout, .strong, .songTitle, .badge: .systemFont(ofSize: size, weight: .semibold)
+        case .callout, .strong, .songTitle: .systemFont(ofSize: size, weight: .semibold)
         }
     }
 

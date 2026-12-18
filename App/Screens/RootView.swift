@@ -5,6 +5,7 @@ import TempoRunKit
 struct RootView: View {
     @Bindable var model: RunModel
     @Environment(\.openURL) private var openURL
+    private let requests = LaunchRequests.shared
 
     var body: some View {
         ZStack {
@@ -19,6 +20,17 @@ struct RootView: View {
             UIApplication.shared.isIdleTimerDisabled = screen == .searching
         }
         .sensoryFeedback(.success, trigger: screenID) { _, new in new == .created }
+        .onOpenURL { url in
+            if let link = NewPlaylistLink(url: url) { requests.pending = link }
+        }
+        .onChange(of: requests.pending, initial: true) { _, link in
+            guard let link else { return }
+            requests.pending = nil
+            model.startNewPlaylist(cadence: link.cadence.map(Cadence.init), minutes: link.minutes)
+        }
+        .onChange(of: model.plan, initial: true) { _, plan in
+            LaunchRequests.updateQuickAction(for: plan)
+        }
         .alert(model.problem?.title ?? "", isPresented: showsProblem, presenting: model.problem) { problem in
             if problem.opensSettings {
                 Button("Open Settings") { openURL(URL(string: UIApplication.openSettingsURLString)!) }

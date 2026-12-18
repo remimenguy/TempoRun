@@ -15,6 +15,11 @@ run. TempoRun finds songs that match your steps and creates the playlist in Appl
 When too few songs fit, TempoRun says how many minutes are missing. It never fills the gap
 with songs that don't match.
 
+**From the Home Screen.** Touch and hold the TempoRun icon and choose **New playlist** to
+search with your last plan straight away. The TempoRun widget does the same with its own
+cadence and length, set by editing the widget, so you can keep one per kind of run. It comes
+in two sizes for the Home Screen and two for the Lock Screen.
+
 There is no server, no account and no tracking.
 
 ## Requirements

@@ -48,24 +48,6 @@ extension TopBar where Trailing == EmptyView {
     init() { trailing = EmptyView() }
 }
 
-/// Says up front that TempoRun works with Apple Music.
-struct AppleMusicBadge: View {
-    var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "music.note")
-                .font(.footnote.weight(.bold))
-                .foregroundStyle(.appleMusicPink)
-            Text("Apple Music")
-                .typeStyle(.badge)
-        }
-        .padding(.horizontal, 12)
-        .frame(minHeight: 32)
-        .background(.card, in: .capsule)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Made for Apple Music")
-    }
-}
-
 /// A large figure in the stopwatch face. It rolls to its new value.
 struct BigFigure: View {
     let text: String

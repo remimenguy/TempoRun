@@ -151,6 +151,47 @@ struct RunModelTests {
         #expect(makeModel().plan == model.plan)
     }
 
+    @Test("A new playlist from the widget uses its cadence and length, and keeps the music")
+    func newPlaylistWithPreset() async {
+        // Songs measured at 172 BPM, so they fit the widget's cadence.
+        let model = makeModel(analyzer: StubAnalyzer(fallback: 172))
+        model.plan.toggle(.latin)
+        model.startNewPlaylist(cadence: Cadence(172), minutes: 20)
+        #expect(model.plan == RunPlan(cadence: Cadence(172), sources: [.pop, .rock, .latin], minutes: 20))
+        guard case .searching(let progress) = model.phase else {
+            Issue.record("Expected a search, got \(model.phase)")
+            return
+        }
+        #expect(progress.targetDuration == 20 * 60)
+        await model.search?.value
+        #expect(model.phase == .review)
+    }
+
+    @Test("A new playlist from the quick action replaces the one under review")
+    func newPlaylistFromReview() async {
+        let model = makeModel()
+        await search(model)
+        #expect(model.phase == .review)
+        model.startNewPlaylist()
+        guard case .searching = model.phase else {
+            Issue.record("Expected a new search, got \(model.phase)")
+            return
+        }
+        #expect(model.plan == RunPlan())
+    }
+
+    @Test("A new playlist never cuts off one being saved")
+    func newPlaylistWhileCreating() async {
+        let model = makeModel(StubMusic(createDelay: .milliseconds(200)))
+        await search(model)
+        let saving = Task { await model.createPlaylist() }
+        while model.phase != .creating { await Task.yield() }
+        model.startNewPlaylist(cadence: Cadence(180))
+        #expect(model.phase == .creating)
+        #expect(model.plan.cadence == Cadence(165))
+        await saving.value
+    }
+
     @Test("Searching needs at least one music source")
     func needsSource() {
         let model = makeModel()

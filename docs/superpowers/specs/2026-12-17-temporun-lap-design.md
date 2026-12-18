@@ -36,9 +36,10 @@ Rémi picked **Lap**, and the metronome icon "adapted more for running".
   figure (cadence, minutes, tempos, stats). SF Pro for running text. All of it scales with
   the runner's text size.
 - **Titles** end with a pink full stop: "Plan your run.", "Finding songs.", "In Apple Music."
-- **Apple Music is visible everywhere:** an "Apple Music" badge at the top of the planning
-  screen, a subtitle that says what the app does, and every main button in Apple Music's
-  pink. "Open in Music" becomes "Open in Apple Music".
+- **Apple Music is visible everywhere:** a subtitle that says what the app does, and every
+  main button in Apple Music's pink. "Open in Music" becomes "Open in Apple Music". (An
+  "Apple Music" badge at the top right of the planning and search screens was removed on
+  2026-12-18 at Rémi's request.)
 - **Stats like a run summary:** the review screen shows songs, length and cadence side by
   side, label above figure. The final screen shows the playlist cover made from four song
   covers, with the same figures as small pills.
@@ -48,9 +49,11 @@ Rémi picked **Lap**, and the metronome icon "adapted more for running".
 
 ## Icon
 
-The metronome's body is drawn as a running track seen in perspective: an ink trapezoid
-with two dashed lane lines. The pink pendulum crosses it, outlined in the page colour. It
-must not look like the Music app's icon (a white note on pink), which Apple rejects.
+The cadence ruler from the first icon, redrawn in the Lap colours (2026-12-18, at Rémi's
+request, replacing the running-track metronome of build 3): seven rounded ink bars on the
+page colour, the tallest in the middle in Apple Music pink, like the ruler on the planning
+screen. A dark version (light bars on #111113) shows when the Home Screen is dark. It must
+not look like the Music app's icon (a white note on pink), which Apple rejects.
 
 ## Calls made without Rémi (easy to change)
 

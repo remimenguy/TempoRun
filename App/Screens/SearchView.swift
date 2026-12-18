@@ -11,7 +11,7 @@ struct SearchView: View {
     var body: some View {
         ActionScreen {
             VStack(alignment: .leading, spacing: 0) {
-                TopBar { AppleMusicBadge() }
+                TopBar()
                 Headline("Finding songs")
                     .padding(.top, 20)
                 Text(status)
