@@ -8,8 +8,9 @@
 /fonts/*
   Cache-Control: public, max-age=2592000, immutable
 
+# Always checked with the server, so a page never runs with an older script or stylesheet.
 /styles.css
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache
 
 /app.js
-  Cache-Control: public, max-age=300
+  Cache-Control: no-cache

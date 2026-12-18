@@ -42,7 +42,7 @@
   // ---------- Four runners, one per lane, staggered like the start of a 400 m ----------
   // They are HTML dots moved with transforms over the (still) track, so the phone never redraws the track.
   const runTrack = document.querySelector(".run .track");
-  const runnerLayer = document.querySelector(".runner-layer");
+  const runnerLayer = document.querySelector(".runner-layer") || document.createElement("div");
   const RUNNERS = [
     { r: (LINES[0] + LINES[1]) / 2, start: -82, wobble: 0.07 },
     { r: (LINES[1] + LINES[2]) / 2, start: -78, wobble: -0.05 },
@@ -121,8 +121,8 @@
   const marker = document.querySelector(".marker");
   const beat = document.querySelector(".beat");
   const bar = document.querySelector(".bar");
-  const laneLine = document.querySelector(".lane-line");
-  const laneRunner = document.querySelector(".lane-runner");
+  const laneLine = document.querySelector(".lane-line") || document.createElement("div");
+  const laneRunner = document.querySelector(".lane-runner") || document.createElement("span");
 
   const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -194,7 +194,8 @@
   function frame() {
     ticking = false;
     const y = scrollY;
-    const solid = y > m.runEnd - 72;
+    // The bar turns solid as soon as the scene ends, before its content scrolls up under the bar.
+    const solid = y >= m.runTop + m.travel - 2;
     if (solid !== last.solid) { bar.classList.toggle("is-solid", solid); last.solid = solid; }
     laneRunner.style.transform = `translate3d(0, ${clamp((y + innerHeight / 2 - m.laneTop) / m.laneHeight) * m.laneHeight}px, 0)`;
     if (!reduceMotion.matches) render(clamp((y - m.runTop) / m.travel));
