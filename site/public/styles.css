@@ -41,7 +41,7 @@ h1, h2, h3 { font-family: "Sora", var(--sans); font-weight: 600; margin: 0; }
 .bar > * { pointer-events: auto; }
 /* Past the opening scene the bar gets the page colour, so it never sits on top of text. */
 .bar { transition: background-color .25s ease, box-shadow .25s ease; }
-.bar.is-solid { pointer-events: auto; background: rgba(245, 244, 241, .9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); }
+.bar.is-solid { pointer-events: auto; background: rgba(245, 244, 241, .97); box-shadow: 0 1px 0 var(--line); }
 .wordmark { font: 600 21px/1 "Sora", var(--sans); letter-spacing: -0.02em; text-decoration: none; }
 .pill {
   padding: 11px 18px; border-radius: 999px; background: var(--pink); color: #fff; text-decoration: none;
@@ -55,7 +55,11 @@ h1, h2, h3 { font-family: "Sora", var(--sans); font-weight: 600; margin: 0; }
 .track .band { fill: var(--pink); }
 .track .lane { fill: none; stroke: var(--ground); stroke-width: 7; stroke-linecap: round; }
 .track .finish { stroke: var(--ground); stroke-width: 7; stroke-dasharray: 14 12; }
-.track .runner { fill: var(--ink); }
+/* The runners move over the track with transforms only, so the track itself is never redrawn. */
+.runner-layer { position: absolute; pointer-events: none; }
+.runner-dot { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--ink); will-change: transform; }
+.intro, .songs { will-change: opacity, transform; }
+.cadence { will-change: opacity; }
 
 
 .intro, .songs {
@@ -111,7 +115,7 @@ h1, h2, h3 { font-family: "Sora", var(--sans); font-weight: 600; margin: 0; }
   background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 100%) 0 100% / 10% 60% repeat-x,
               repeating-linear-gradient(90deg, rgba(19, 19, 22, .35) 0 2px, transparent 2px 100%) 0 100% / 2% 36% repeat-x;
 }
-.marker { position: absolute; bottom: 0; left: 50%; width: 5px; height: 100%; margin-left: -2px; border-radius: 3px; background: var(--pink); }
+.marker { position: absolute; bottom: 0; left: 0; width: 5px; height: 100%; border-radius: 3px; background: var(--pink); will-change: transform; }
 
 /* ---------- Three steps ---------- */
 .section-title { font-size: clamp(34px, 4.2vw, 58px); line-height: 1.02; letter-spacing: -0.035em; }
@@ -120,7 +124,7 @@ h1, h2, h3 { font-family: "Sora", var(--sans); font-weight: 600; margin: 0; }
 .steps-col { position: relative; padding-left: 56px; }
 .steps { list-style: none; margin: 0; padding: 0; }
 .lane-line { position: absolute; left: 14px; top: 12vh; bottom: 12vh; width: 3px; border-radius: 2px; background: var(--line); }
-.lane-runner { position: absolute; left: 50%; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 6px var(--ground); }
+.lane-runner { position: absolute; left: 50%; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 6px var(--ground); will-change: transform; }
 .step { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; max-width: 32em; }
 .facts { list-style: none; padding: 0; margin: 20px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .facts li { padding: 8px 13px; border-radius: 999px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 14px; font-weight: 600; }

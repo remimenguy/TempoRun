@@ -40,22 +40,19 @@
   document.querySelectorAll(".track").forEach(drawTrack);
 
   // ---------- Four runners, one per lane, staggered like the start of a 400 m ----------
-  const runnersGroup = document.querySelector(".run .runners");
+  // They are HTML dots moved with transforms over the (still) track, so the phone never redraws the track.
+  const runTrack = document.querySelector(".run .track");
+  const runnerLayer = document.querySelector(".runner-layer");
   const RUNNERS = [
     { r: (LINES[0] + LINES[1]) / 2, start: -82, wobble: 0.07 },
     { r: (LINES[1] + LINES[2]) / 2, start: -78, wobble: -0.05 },
     { r: (LINES[2] + LINES[3]) / 2, start: -74, wobble: 0.04 },
     { r: (LINES[3] + LINES[4]) / 2, start: -70, wobble: -0.06 },
   ].map((runner) => {
-    const g = document.createElementNS(NS, "g");
-    const dot = document.createElementNS(NS, "circle");
-    dot.setAttribute("class", "runner");
-    dot.setAttribute("cx", C.x + runner.r);
-    dot.setAttribute("cy", C.y);
-    dot.setAttribute("r", "19");
-    g.append(dot);
-    runnersGroup.append(g);
-    return { ...runner, g };
+    const dot = document.createElement("span");
+    dot.className = "runner-dot";
+    runnerLayer.append(dot);
+    return { ...runner, dot };
   });
 
   // ---------- Songs: real songs, with the tempo the app measured from their previews ----------
@@ -114,11 +111,13 @@
 
   // ---------- The scene, driven by the scroll ----------
   const run = document.querySelector(".run");
+  const stage = document.querySelector(".stage");
   const intro = document.querySelector(".intro");
   const cadenceBox = document.querySelector(".cadence");
   const songsBox = document.querySelector(".songs");
   const spmFigures = document.querySelectorAll(".spm");
   const effort = document.querySelector(".effort");
+  const ruler = document.querySelector(".ruler");
   const marker = document.querySelector(".marker");
   const beat = document.querySelector(".beat");
   const bar = document.querySelector(".bar");
@@ -130,64 +129,104 @@
   const LOW = 148, HIGH = 178;
   const effortName = (c) => (c < 158 ? "Footing" : c < 172 ? "Allure régulière" : "Course rapide");
 
+  // Everything the scroll needs, measured once. Reading layout on every frame is what makes phones stutter.
+  const m = { runTop: 0, travel: 1, runEnd: 0, scale: 1, dot: 0, rulerWidth: 0, laneTop: 0, laneHeight: 1 };
+  function measure() {
+    const y = scrollY;
+    const runBox = run.getBoundingClientRect();
+    m.runTop = runBox.top + y;
+    m.travel = Math.max(1, run.offsetHeight - innerHeight);
+    m.runEnd = m.runTop + run.offsetHeight;
+    // The track keeps its square bottom-left (viewBox 1000, xMinYMax meet): lay the runners' layer on it.
+    const svgBox = runTrack.getBoundingClientRect(), stageBox = stage.getBoundingClientRect();
+    const side = Math.min(svgBox.width, svgBox.height);
+    runnerLayer.style.cssText = `left: ${svgBox.left - stageBox.left}px; top: ${svgBox.top - stageBox.top + svgBox.height - side}px; width: ${side}px; height: ${side}px`;
+    m.scale = side / 1000;
+    m.dot = 38 * m.scale;
+    RUNNERS.forEach(({ dot }) => { dot.style.width = dot.style.height = `${m.dot}px`; });
+    m.rulerWidth = ruler.clientWidth;
+    const lane = laneLine.getBoundingClientRect();
+    m.laneTop = lane.top + y;
+    m.laneHeight = Math.max(1, lane.height);
+    last.cadence = null;      // redraw the figures with the new sizes
+  }
+
+  const last = { cadence: null, introHidden: null, infoHidden: null, solid: null };
   function render(p) {
     const fadeOut = smooth(0.03, 0.15, p);
     const fadeIn = smooth(0.13, 0.25, p);
     intro.style.opacity = 1 - fadeOut;
-    intro.style.transform = `translateY(${-40 * fadeOut}px)`;
-    intro.style.visibility = fadeOut >= 1 ? "hidden" : "visible";
-    for (const box of [cadenceBox, songsBox]) {
-      box.style.opacity = fadeIn;
-      box.style.visibility = fadeIn <= 0 ? "hidden" : "visible";
+    intro.style.transform = `translate3d(0, ${-40 * fadeOut}px, 0)`;
+    const introHidden = fadeOut >= 1;
+    if (introHidden !== last.introHidden) { intro.style.visibility = introHidden ? "hidden" : "visible"; last.introHidden = introHidden; }
+    cadenceBox.style.opacity = songsBox.style.opacity = fadeIn;
+    songsBox.style.transform = `translate3d(0, ${30 * (1 - fadeIn)}px, 0)`;
+    const infoHidden = fadeIn <= 0;
+    if (infoHidden !== last.infoHidden) {
+      cadenceBox.style.visibility = songsBox.style.visibility = infoHidden ? "hidden" : "visible";
+      last.infoHidden = infoHidden;
     }
-    songsBox.style.transform = `translateY(${30 * (1 - fadeIn)}px)`;
 
     // The sample songs run from about 148 to 177 steps per minute, so the counter climbs over that span.
+    // Text and list only change when the figure does.
     const cadence = Math.round(LOW + (HIGH - LOW) * clamp((p - 0.18) / 0.72));
-    spmFigures.forEach((el) => { el.textContent = cadence; });
-    effort.textContent = effortName(cadence);
-    marker.style.left = `${((cadence - 140) / 50) * 100}%`;
-    beat.style.setProperty("--beat", `${(60 / cadence).toFixed(3)}s`);
-    showSongs(cadence);
+    if (cadence !== last.cadence) {
+      last.cadence = cadence;
+      spmFigures.forEach((el) => { el.textContent = cadence; });
+      effort.textContent = effortName(cadence);
+      marker.style.transform = `translate3d(${((cadence - 140) / 50) * (m.rulerWidth - 5)}px, 0, 0)`;
+      beat.style.setProperty("--beat", `${(60 / cadence).toFixed(3)}s`);
+      showSongs(cadence);
+    }
 
     // Runners: from their staggered start to the finish line, overtaking each other on the way.
     const q = clamp((p - 0.06) / 0.88);
     for (const runner of RUNNERS) {
       const f = clamp(q + runner.wobble * Math.sin(Math.PI * q));
-      const angle = runner.start + (FINISH - runner.start) * f;
-      runner.g.setAttribute("transform", `rotate(${angle.toFixed(2)} ${C.x} ${C.y})`);
+      const angle = rad(runner.start + (FINISH - runner.start) * f);
+      const x = (C.x + runner.r * Math.cos(angle)) * m.scale - m.dot / 2;
+      const y = (C.y + runner.r * Math.sin(angle)) * m.scale - m.dot / 2;
+      runner.dot.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     }
   }
 
   let ticking = false;
+  function frame() {
+    ticking = false;
+    const y = scrollY;
+    const solid = y > m.runEnd - 72;
+    if (solid !== last.solid) { bar.classList.toggle("is-solid", solid); last.solid = solid; }
+    laneRunner.style.transform = `translate3d(0, ${clamp((y + innerHeight / 2 - m.laneTop) / m.laneHeight) * m.laneHeight}px, 0)`;
+    if (!reduceMotion.matches) render(clamp((y - m.runTop) / m.travel));
+  }
   function onScroll() {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => {
-      ticking = false;
-      const box = run.getBoundingClientRect();
-      const travel = run.offsetHeight - innerHeight;
-      bar.classList.toggle("is-solid", box.bottom < 72);
-      const line = laneLine.getBoundingClientRect();
-      laneRunner.style.top = `${clamp((innerHeight / 2 - line.top) / line.height) * 100}%`;
-      if (!reduceMotion.matches) render(travel > 0 ? clamp(-box.top / travel) : 0.5);
-    });
+    requestAnimationFrame(frame);
+  }
+  function onResize() {
+    measure();
+    if (reduceMotion.matches) render(0.18 + ((165 - LOW) / (HIGH - LOW)) * 0.72);
+    frame();
   }
 
   function start() {
+    measure();
     if (reduceMotion.matches) {
       // No long scene: the run is shown as it is at 165 steps per minute.
-      intro.removeAttribute("style");
       render(0.18 + ((165 - LOW) / (HIGH - LOW)) * 0.72);
       intro.style.opacity = 1;
       intro.style.transform = "none";
       intro.style.visibility = "visible";
     }
-    addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    frame();
   }
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onResize);
   reduceMotion.addEventListener("change", start);
-  addEventListener("resize", onScroll);
+  // Fonts and images change the layout once they arrive: measure again then.
+  addEventListener("load", onResize);
+  document.fonts?.ready.then(onResize);
   start();
 
   // ---------- Three steps: the phone shows the step in the middle of the screen ----------
