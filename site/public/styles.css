@@ -43,6 +43,10 @@ h1, h2, h3 { font-family: "Sora", var(--sans); font-weight: 600; margin: 0; }
 .bar { transition: background-color .25s ease, box-shadow .25s ease; }
 .bar.is-solid { pointer-events: auto; background: rgba(245, 244, 241, .97); box-shadow: 0 1px 0 var(--line); }
 .wordmark { font: 600 21px/1 "Sora", var(--sans); letter-spacing: -0.02em; text-decoration: none; }
+/* The other language, then the install button, at the right of the bar. */
+.bar-end { display: flex; align-items: center; gap: clamp(12px, 3vw, 22px); }
+.lang { padding: 10px 2px; color: var(--ink); text-decoration: none; font: 500 14px/1 "DM Mono", ui-monospace, monospace; }
+.lang:hover { text-decoration: underline; text-underline-offset: 4px; }
 .pill {
   padding: 11px 18px; border-radius: 999px; background: var(--pink); color: #fff; text-decoration: none;
   font: 600 14px/1 "Sora", var(--sans);

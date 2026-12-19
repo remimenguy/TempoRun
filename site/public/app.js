@@ -1,6 +1,10 @@
 // TempoRun's site: the pink track, its runners and the live song list follow the scroll.
 (() => {
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  // The same script runs the French page (/) and the English one (/en/): only these words change.
+  const WORDS = document.documentElement.lang === "en"
+    ? { efforts: ["Easy run", "Steady pace", "Fast run"], noSong: "No sample song at this cadence: the app looks through hundreds." }
+    : { efforts: ["Footing", "Allure régulière", "Course rapide"], noSong: "Aucun morceau de l’exemple à cette cadence : l’app en cherche des centaines." };
 
   // ---------- The track, drawn like the app icon: a bend through the bottom-left corner ----------
   // Centre on the diagonal, off the corner, so the track meets both edges at the same distance.
@@ -106,7 +110,7 @@
       li.querySelector(".song-name").textContent = s.title;
       li.querySelector(".song-artist").textContent = s.artist;
       return li;
-    }) : [Object.assign(document.createElement("li"), { className: "song-empty", textContent: "Aucun morceau de l’exemple à cette cadence : l’app en cherche des centaines." })]));
+    }) : [Object.assign(document.createElement("li"), { className: "song-empty", textContent: WORDS.noSong })]));
   }
 
   // ---------- The scene, driven by the scroll ----------
@@ -127,7 +131,7 @@
   const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
   const LOW = 148, HIGH = 178;
-  const effortName = (c) => (c < 158 ? "Footing" : c < 172 ? "Allure régulière" : "Course rapide");
+  const effortName = (c) => WORDS.efforts[c < 158 ? 0 : c < 172 ? 1 : 2];
 
   // Everything the scroll needs, measured once. Reading layout on every frame is what makes phones stutter.
   const m = { runTop: 0, travel: 1, runEnd: 0, scale: 1, dot: 0, rulerWidth: 0, laneTop: 0, laneHeight: 1 };
