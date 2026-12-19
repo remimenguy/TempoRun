@@ -43,13 +43,21 @@ h1, h2, h3 { font-family: "Sora", var(--sans); font-weight: 600; margin: 0; }
 .bar { transition: background-color .25s ease, box-shadow .25s ease; }
 .bar.is-solid { pointer-events: auto; background: rgba(245, 244, 241, .97); box-shadow: 0 1px 0 var(--line); }
 .wordmark { font: 600 21px/1 "Sora", var(--sans); letter-spacing: -0.02em; text-decoration: none; }
-/* The other language, then the install button, at the right of the bar. */
-.bar-end { display: flex; align-items: center; gap: clamp(12px, 3vw, 22px); }
-.lang { padding: 10px 2px; color: var(--ink); text-decoration: none; font: 500 14px/1 "DM Mono", ui-monospace, monospace; }
-.lang:hover { text-decoration: underline; text-underline-offset: 4px; }
+/* FR / EN, then the install button, at the right of the bar: the page's language is underlined. */
+.bar-end { display: flex; align-items: center; gap: clamp(14px, 3vw, 26px); }
+.langs { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font: 400 15px/1 var(--sans); }
+.langs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); text-decoration: none; }
+.langs a:hover { color: var(--ink); }
+.langs a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .pill {
   padding: 11px 18px; border-radius: 999px; background: var(--pink); color: #fff; text-decoration: none;
-  font: 600 14px/1 "Sora", var(--sans);
+  font: 600 14px/1 "Sora", var(--sans); white-space: nowrap;
+}
+/* Small phones: the wordmark, FR / EN and "Installer la bêta" share one line. */
+@media (max-width: 420px) {
+  .bar-end { gap: 12px; }
+  .langs { gap: 5px; font-size: 14px; }
+  .pill { padding: 10px 13px; font-size: 13px; }
 }
 
 /* ---------- Privacy and support: one readable column, French then English ---------- */

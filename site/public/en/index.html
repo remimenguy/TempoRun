@@ -20,7 +20,7 @@
 <meta property="og:description" content="Apple Music playlists at your running pace. iPhone beta on TestFlight.">
 <meta property="og:image" content="https://temporun.remimenguy.site/apple-touch-icon.png">
 <link rel="preload" href="/fonts/Sora.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=730760e640">
+<link rel="stylesheet" href="/styles.css?v=d667aa3894">
 <script src="/app.js?v=a1139a8544" defer></script>
 </head>
 <body>
@@ -28,7 +28,11 @@
 <header class="bar">
   <a class="wordmark" href="#top" aria-label="TempoRun, back to top">TempoRun<span class="stop">.</span></a>
   <div class="bar-end">
-    <a class="lang" href="/" hreflang="fr" lang="fr" title="Français">FR</a>
+    <div class="langs" role="group" aria-label="Language">
+      <a href="/" hreflang="fr" lang="fr" aria-label="Français">FR</a>
+      <span aria-hidden="true">/</span>
+      <a href="/en/" hreflang="en" lang="en" aria-label="English" aria-current="true">EN</a>
+    </div>
     <a class="pill" href="https://testflight.apple.com/join/9sY9PkPJ">Install the beta</a>
   </div>
 </header>
