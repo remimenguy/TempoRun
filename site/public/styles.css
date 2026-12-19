@@ -48,6 +48,24 @@ h1, h2, h3 { font-family: "Sora", var(--sans); font-weight: 600; margin: 0; }
   font: 600 14px/1 "Sora", var(--sans);
 }
 
+/* ---------- Privacy and support: one readable column, French then English ---------- */
+.doc { width: min(760px, 100%); margin: 0 auto; padding: clamp(104px, 16vh, 150px) var(--gutter) clamp(72px, 12vh, 120px); }
+.doc-langs { display: flex; gap: 18px; margin-bottom: 36px; font: 500 14px/1 "DM Mono", ui-monospace, monospace; }
+.doc-langs a { color: var(--ink-2); }
+.doc h1 { font-size: clamp(44px, 8vw, 72px); line-height: 1; letter-spacing: -0.035em; }
+.doc .updated { margin: 18px 0 0; color: var(--ink-2); font: 500 14px/1.4 "DM Mono", ui-monospace, monospace; }
+.doc .doc-lead { margin: 28px 0 0; font-size: 20px; line-height: 1.55; color: var(--ink); }
+.doc h2 { margin: 52px 0 14px; font-size: 24px; letter-spacing: -0.015em; }
+.doc h3 { margin: 30px 0 8px; font-size: 18px; letter-spacing: -0.01em; }
+.doc p, .doc li { color: var(--ink-2); line-height: 1.7; }
+.doc p { margin: 0 0 12px; }
+.doc ul { margin: 0 0 12px; padding-left: 1.2em; }
+.doc li { margin-bottom: 6px; }
+.doc li::marker { color: var(--pink); }
+.doc a { color: var(--ink); text-underline-offset: 3px; }
+.doc section + section { margin-top: clamp(72px, 12vh, 120px); padding-top: clamp(48px, 8vh, 72px); border-top: 1px solid var(--line); }
+.doc section { scroll-margin-top: 80px; }
+
 /* ---------- The run ---------- */
 .run { height: 340vh; position: relative; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
