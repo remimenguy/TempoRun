@@ -1,7 +1,8 @@
 # App Store listing
 
-Everything App Store Connect asks for TempoRun 1.0, ready to paste. The app's interface is in English;
-the listing exists in English (U.S.) and French. Keep this file in step with the app at each release.
+Everything App Store Connect asks for TempoRun, as submitted for 1.0.0 (build 7) on 2026-12-19. The app's
+interface is in English; the listing's primary language is French, with English (U.S.) added. Keep this
+file in step with the app at each release.
 
 Screenshots come from `tools/store-screenshots.py`, which lays out iPhone 17 simulator captures
 (Debug build, demo mode: launch with `-slow` to catch the search screen) in `AppStore/` (not committed).
@@ -16,7 +17,7 @@ Screenshots come from `tools/store-screenshots.py`, which lays out iPhone 17 sim
 
 ## Text, English (U.S.)
 
-**Name** (30): TempoRun
+**Name** (30): TempoRun: Run to the Beat ("TempoRun" alone is taken in English)
 
 **Subtitle** (30): Running playlists at your pace
 
@@ -101,12 +102,14 @@ The demo has no album art, so the confirmation screen, mostly artwork, is left o
 
 | Field | Value |
 |---|---|
-| Primary category | Health & Fitness |
-| Secondary category | Music |
+| Primary category | Music (Health & Fitness needs the account holder to declare the app is not a regulated medical device) |
+| Secondary category | Sports |
 | Copyright | 2026 squarepebble |
 | Price | Free |
 | Content rights | Yes, the app shows third-party content (the Apple Music catalog, through MusicKit and the user's subscription) |
-| Age rating | Every question answered "None" or "No": 4+ |
+| Age rating | 13+: infrequent profanity, references to alcohol or drugs, and mature themes, since the app shows and plays Apple Music songs without filtering explicit ones; "None" or "No" everywhere else |
+| Availability | 174 countries and regions, all but mainland China (no ICP filing); not on Mac or Apple Vision Pro, where it was never tested |
+| Release | Automatically once approved |
 | App privacy | "No, we do not collect data from this app" (Data Not Collected): everything is processed on the device, and Apple Music requests go to Apple |
 | Export compliance | `ITSAppUsesNonExemptEncryption` is `NO` in Info.plist: HTTPS only |
 | Sign-in for review | None: no account |
