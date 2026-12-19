@@ -27,3 +27,6 @@ Config/Local.xcconfig
 # Raw captures for the site, and Wrangler's local state
 site/shots/
 .wrangler/
+
+# App Store screenshots and captures, made by tools/store-screenshots.py
+AppStore/
